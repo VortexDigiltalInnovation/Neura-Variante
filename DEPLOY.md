@@ -22,6 +22,18 @@
    `https://tuo-backend.onrender.com/api/tutor`
 4. Salva.
 
-## Pronuncia
-Microfono e riconoscimento vocale funzionano su GitHub Pages perché è HTTPS.
-La valutazione AI della pronuncia richiede il backend; senza backend l’app usa la valutazione locale.
+## Percorsi tematici
+- Grammatica
+- Viaggi
+- Lavoro
+- Esami
+- IELTS
+- Cambridge
+- TOEFL
+
+## Drill di pronuncia con AI
+Se il backend è configurato, il drill usa `/api/pronunciation` per il feedback AI.
+Se il backend non è disponibile, l’app usa la valutazione locale.
+
+## Diagnostica
+In **Preferenze** premi **Diagnostica** per controllare JavaScript, microfono, riconoscimento vocale e backend.

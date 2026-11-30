@@ -1,11 +1,11 @@
-# NEURA v4.1 — versione semplificata
+# NEURA v3.7 — exams & AI pronunciation
 
-Questa versione è stata ricostruita per garantire che tutti i pulsanti funzionino.
+- Più lezioni C1.
+- Percorsi per IELTS, Cambridge, TOEFL.
+- Drill di pronuncia con feedback AI quando il backend è disponibile.
+- Fallback locale se il backend non è disponibile.
 
-- 4 lezioni iniziali A1–B1.
-- Audio per esempi e tutor.
-- Quiz semplici.
-- Vocabolario e ripasso.
-- Installazione PWA.
+Vedi `DEPLOY.md`.
 
-Caricare tutti i file nella root del sito e aprire l’app via HTTPS.
+## v3.8 — Lingua delle spiegazioni
+In Preferenze seleziona Italiano oppure Inglese. La scelta si salva automaticamente. Per il tutor via server, pubblica anche server.js.

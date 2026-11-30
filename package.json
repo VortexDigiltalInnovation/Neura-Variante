@@ -1,6 +1,6 @@
 {
-  "name": "neura-v3.1-fixed",
-  "version": "3.1.0",
+  "name": "neura-v3.3-diagnostics",
+  "version": "3.8.0",
   "private": true,
   "scripts": {
     "start": "node server.js",

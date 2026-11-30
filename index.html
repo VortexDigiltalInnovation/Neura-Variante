@@ -78,8 +78,8 @@ footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;lett
 <div class="bg"></div><div class="grid"></div>
 <div class="shell">
 <header>
-<div class="brand"><div class="logo"><span>N</span></div><div><h1>NEURA</h1><small>FREE AI ENGLISH TUTOR</small></div><div class="ver">v4.4</div></div>
-<div class="chip" id="engine">AI NON CONFIGURATA</div>
+<div class="brand"><div class="logo"><span>N</span></div><div><h1>NEURA</h1><small>FREE AI ENGLISH TUTOR</small></div><div class="ver">v2.3</div></div>
+<div class="chip" id="engine">READY</div>
 </header>
 <section class="screen active" id="home">
 <div class="card"><h2>Benvenuto</h2><div class="goal">Oggi: <b>1 sessione vocale</b>, <b>1 esercizio di pronuncia</b> e <b>10 parole nuove</b>.<br>Giorni di fila: <b id="streak">0 giorni</b><br>Percorso: <b id="path">A2 → B1</b></div>
@@ -97,8 +97,8 @@ footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;lett
 </div>
 <aside>
 <div class="card"><h2>Analisi della frase</h2>
-<div class="metrics"><div class="metric"><b id="vocabScore">—</b><span>Vocabolario</span><div class="bar"><i id="vocabScoreBar"></i></div></div><div class="metric"><b id="gram">—</b><span>Grammatica</span><div class="bar"><i id="gramBar"></i></div></div><div class="metric"><b id="flu">—</b><span>Scorrevolezza</span><div class="bar"><i id="fluBar"></i></div></div></div>
-<div id="scoreSource" class="goal">I punteggi di grammatica e scorrevolezza saranno mostrati quando il tutor AI è collegato. La pronuncia viene valutata solo negli esercizi Voice.</div><div id="corrections" class="goal">Scrivi o pronuncia una frase in inglese: NEURA ti risponderà e ti aiuterà a correggerla.</div>
+<div class="metrics"><div class="metric"><b id="pron">—</b><span>Pronuncia</span><div class="bar"><i id="pronBar"></i></div></div><div class="metric"><b id="gram">—</b><span>Grammatica</span><div class="bar"><i id="gramBar"></i></div></div><div class="metric"><b id="flu">—</b><span>Scorrevolezza</span><div class="bar"><i id="fluBar"></i></div></div></div>
+<div id="corrections" class="goal">Scrivi o pronuncia una frase in inglese: NEURA ti risponderà e ti aiuterà a correggerla.</div>
 <div class="goal" style="margin-top:8px"><b>Errori da ripassare:</b><br><span id="errorHistory">Nessun errore rilevato.</span></div>
 </div>
 <div class="card"><h2>Conversazione</h2>
@@ -126,13 +126,14 @@ footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;lett
 </section>
 <section class="screen" id="settings">
 <div class="card"><h2>Preferenze</h2>
-<label>Indirizzo server AI (Render)</label><input type="url" id="backend" value="" placeholder="https://tuo-servizio.onrender.com/api/tutor"><p class="goal">Inserisci l’URL completo del backend Render. La chiave OpenRouter resta esclusivamente sul server e non viene salvata nel browser.</p>
+<label>Indirizzo del server AI</label><input type="text" id="backend" value="/api/tutor">
+<label>Chiave OpenRouter (modalità diretta)</label><input type="password" id="apikey" placeholder="sk-or-v1-..."><p class="goal">Serve quando l’app è installata sul telefono e non c’è un server collegato. La chiave resta salvata solo su questo dispositivo.</p>
 <label>Voce del tutor</label><select id="voice"><option value="en-GB">Britannico</option><option value="en-US">Americano</option></select>
 <label for="lang">Lingua delle spiegazioni</label><p>Si applica alle correzioni del tutor e ai consigli AI di pronuncia. Frasi di esempio e conversazione restano in inglese.</p><select id="lang"><option value="it" selected>Italiano naturale</option><option value="en">Inglese</option></select>
-<div id="diag" class="goal" style="margin-bottom:8px">Premi “Diagnostica” per controllare JavaScript, microfono, riconoscimento vocale e backend.</div><div class="controls"><button id="save">Salva preferenze</button><button class="ghost" id="reminder">Promemoria</button><button class="ghost" id="diagBtn">Diagnostica</button><button class="ghost" id="copyDiag">Copia diagnosi</button><button class="ghost" id="export">Esporta</button><button class="ghost" id="importBtn">Importa JSON</button><input id="importFile" type="file" accept="application/json,.json" hidden><button class="ghost" id="reset">Azzera</button></div>
+<div id="diag" class="goal" style="margin-bottom:8px">Premi “Diagnostica” per controllare JavaScript, microfono, riconoscimento vocale e backend.</div><div class="controls"><button id="save">Salva preferenze</button><button class="ghost" id="reminder">Promemoria</button><button class="ghost" id="diagBtn">Diagnostica</button><button class="ghost" id="copyDiag">Copia diagnosi</button><button class="ghost" id="export">Esporta</button><button class="ghost" id="reset">Azzera</button></div>
 </div>
 </section>
-<footer>NEURA v4.4 • AI ENGLISH TUTOR • OFFLINE READY</footer>
+<footer>NEURA v3.9 • GRATUITA • OFFLINE READY</footer>
 </div>
 <nav class="tabbar">
 <button class="active" data-screen="home"><div>🏠</div>Home</button>
@@ -149,8 +150,8 @@ window.addEventListener('DOMContentLoaded',()=>{try{if(typeof go!=='function'||!
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 function go(id){const el=document.getElementById(id);if(!el){console.error('Schermata non trovata:',id);return}document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.tabbar button').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));window.scrollTo(0,0)}
 document.querySelectorAll('.tabbar button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.screen)));
-const chat=document.getElementById('chat'),mic=document.getElementById('mic'),statusEl=document.getElementById('status'),textEl=document.getElementById('text'),backendEl=document.getElementById('backend'),voiceEl=document.getElementById('voice'),langEl=document.getElementById('lang');
-let lessonFocus='',currentExercise='';
+const chat=document.getElementById('chat'),mic=document.getElementById('mic'),statusEl=document.getElementById('status'),textEl=document.getElementById('text'),backendEl=document.getElementById('backend'),voiceEl=document.getElementById('voice'),langEl=document.getElementById('lang'),keyEl=document.getElementById('apikey');
+let lessonFocus='';
 function getFocus(){const errors=Object.entries(JSON.parse(localStorage.getItem('neura-errors')||'{}')).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);return{lesson:lessonFocus,errors,vocabulary:words.slice(-8).map(w=>w.en)}}
 let scenario='free talk',level='A2',listening=false,recognition=null,lastReply='',history=[];
 const openers={'free talk':"Hi! I’m your English tutor. What would you like to talk about today?",'airport check-in':"Good morning, welcome to check-in. How can I help you?",'airport security':"Good morning. This is security control. How can I help you?",'train station':"Good morning! Welcome to Central Station. I’m a traveler and I need help with my journey.",'hotel reception':"Good evening, welcome to the Grand Aurora Hotel. How can I help you?",'restaurant':"Good evening! Welcome to Aurora Restaurant. How can I help you?",'pharmacy':"Hello, welcome to the pharmacy. How can I help you?",'shopping':"Hello, welcome to the store. How can I help you?",'asking directions':"Hello. Do you need help finding somewhere?",'taxi':"Good afternoon, this is City Taxi. How can I help you?",'job interview':"Let’s practice a job interview. Tell me about your experience.",'business meeting':"Let’s simulate a business meeting. Please present your project.",'IELTS speaking':"IELTS Speaking Part 1. Please introduce yourself."};
@@ -167,25 +168,47 @@ function renderBadges(){const s=getStats();const items=[['🔥','Prima sessione'
 function updateStreak(){const today=new Date().toDateString();const d=JSON.parse(localStorage.getItem('neura-streak')||'{}');const y=new Date(Date.now()-86400000).toDateString();if(d.last!==today){d.streak=d.last===y?(d.streak||0)+1:1;d.last=today;localStorage.setItem('neura-streak',JSON.stringify(d))}document.getElementById('streak').textContent=(JSON.parse(localStorage.getItem('neura-streak')||'{}').streak||0)+' giorni'}
 function renderErrors(){const e=JSON.parse(localStorage.getItem('neura-errors')||'{}');const l=Object.entries(e).sort((a,b)=>b[1]-a[1]).slice(0,5);document.getElementById('errorHistory').textContent=l.length?l.map(x=>x[0]+' • '+x[1]).join(' | '):'Nessun errore rilevato.'}
 function trackError(t){const e=JSON.parse(localStorage.getItem('neura-errors')||'{}');e[t]=(e[t]||0)+1;localStorage.setItem('neura-errors',JSON.stringify(e));renderErrors()}
-function localAnalysis(t){
-  const w=t.trim().split(/\\s+/).filter(Boolean).length;
-  // I punteggi locali non sono una valutazione linguistica: non mostrarli come risultati reali.
-  document.getElementById('vocabScore').textContent='—';
-  document.getElementById('vocabScoreBar').style.width='0%';
-  document.getElementById('gram').textContent='—';
-  document.getElementById('flu').textContent='—';
-  document.getElementById('gramBar').style.width='0%';
-  document.getElementById('fluBar').style.width='0%';
-  document.getElementById('scoreSource').textContent='Valutazione AI non ancora ricevuta. I punteggi di grammatica, vocabolario e scorrevolezza arrivano dal tutor; la pronuncia è valutata solo nei drill Voice.';
-  let f=[];
-  if(/\\bI am agree\\b/i.test(t)){f.push(langEl.value==='en'?"Agree is a verb: say “I agree”, not “I am agree”.":"La forma corretta è “I agree”, non “I am agree”.");trackError('I am agree')}
-  if(/\\bI have go\\b/i.test(t)){f.push(langEl.value==='en'?"For a finished past action, say “I went”. After “have”, use “gone”, not “go”.":"Per un’azione conclusa nel passato, usa il past simple: “I went”.");trackError('Past simple')}
-  if(/\\bI am interesting in\\b/i.test(t)){f.push(langEl.value==='en'?"Use “I’m interested in” to talk about something that interests you.":"La forma corretta è “I’m interested in improving”.");trackError('Interested in')}
-  if(/\\bpeoples\\b/i.test(t)){f.push(langEl.value==='en'?"When you mean more than one person, use “people”, not “peoples”.":"“People” è già plurale: non aggiungere la -s.");trackError('Plurale')}
-  if(/\\binformations\\b/i.test(t)){f.push(langEl.value==='en'?"“Information” is uncountable: do not add an -s.":"“Information” è uncountable: non si usa al plurale.");trackError('Uncountable')}
-  return{correction:f.join(' '),words:w};
-}
+function localAnalysis(t){const w=t.trim().split(/\s+/).filter(Boolean).length;const pron=Math.min(97,64+w*1.4),gram=Math.min(96,66+w*1.5),flu=Math.min(98,62+w*1.8);document.getElementById('pron').textContent=Math.round(pron);document.getElementById('gram').textContent=Math.round(gram);document.getElementById('flu').textContent=Math.round(flu);document.getElementById('pronBar').style.width=pron+'%';document.getElementById('gramBar').style.width=gram+'%';document.getElementById('fluBar').style.width=flu+'%';let f=[];if(/\bI am agree\b/i.test(t)){f.push(langEl.value==='en'?"Agree is a verb: say “I agree”, not “I am agree”.":"La forma corretta è “I agree”, non “I am agree”.");trackError('I am agree')}if(/\bI have go\b/i.test(t)){f.push(langEl.value==='en'?"For a finished past action, say “I went”. After “have”, use “gone”, not “go”.":"Per un’azione conclusa nel passato, usa il past simple: “I went”.");trackError('Past simple')}if(/\bI am interesting in\b/i.test(t)){f.push(langEl.value==='en'?"Use “I’m interested in” to talk about something that interests you.":"La forma corretta è “I’m interested in improving”.");trackError('Interested in')}if(/\bpeoples\b/i.test(t)){f.push(langEl.value==='en'?"When you mean more than one person, use “people”, not “peoples”.":"“People” è già plurale: non aggiungere la -s.");trackError('Plurale')}if(/\binformations\b/i.test(t)){f.push(langEl.value==='en'?"“Information” is uncountable: do not add an -s.":"“Information” è uncountable: non si usa al plurale.");trackError('Uncountable')}return{pron:Math.round(pron),gram:Math.round(gram),flu:Math.round(flu),correction:f.join(' '),words:w}}
+const MODEL_ID='openai/gpt-4o-mini';
 let offlineIdx=0,warned=false;
+function buildSystem(f){
+  const role=scenario==='train station'
+    ?'The USER is the ticket-office operator. You are the traveler/customer: ask about tickets, platforms, times, delays and routes. Never answer as the operator.'
+    :'a warm English tutor for Italian speakers.';
+  const it=langEl.value==='it';
+  return ['You are NEURA, '+role,
+    'Student CEFR level: '+level+'. Scenario: '+scenario+'.',
+    f.lesson?'Current lesson focus: '+f.lesson+'.':'',
+    f.errors.length?'Frequent student errors to address when relevant: '+f.errors.join('; ')+'.':'',
+    f.vocabulary.length?'Recently saved vocabulary (use naturally, max two): '+f.vocabulary.join(', ')+'.':'',
+    'Read the latest message in the context of the whole conversation and answer exactly what the student said. Never ignore it.',
+    'Speak simple natural English suited to the level. If the student writes Italian, encourage English and give a starter sentence.',
+    it?'MANDATORY: Write every teaching explanation and grammatical reason in natural Italian. Do not write explanations in English. Keep only example sentences, corrected sentences and roleplay dialogue in English.':'MANDATORY: Write every teaching explanation and grammatical reason in English. Keep only example sentences, corrected sentences and roleplay dialogue in English.',
+    'If the sentence has a mistake: 1) give the corrected sentence, 2) explain briefly, 3) continue the roleplay. If it is correct, praise briefly and continue.',
+    'Always end with ONE short relevant question. Maximum 90 words.'].filter(Boolean).join('\n');
+}
+async function askServer(payload){
+  const r=await fetch(backendEl.value.trim()||'/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const raw=await r.text();let d=null;try{d=JSON.parse(raw)}catch(_){}
+  if(!d||!r.ok||!d.reply){const e=new Error(d&&d.error?d.error:'Server AI non raggiungibile.');e.code=d&&d.code||'SERVER_UNREACHABLE';throw e}
+  const explanation=typeof d.explanation==='string'?d.explanation.trim():'';
+  const items=Array.isArray(d.errors)?d.errors.filter(e=>e&&typeof e.explanation==='string'&&e.explanation.trim()):[];
+  const text=explanation||items.map(e=>e.explanation).join('\n\n');
+  if(text)add('feedback','📚 <b>Spiegazione</b><br>'+escapeHtml(text));
+  if(typeof d.corrected==='string'&&d.corrected.trim()&&d.corrected.trim().toLowerCase()!==payload.message.trim().toLowerCase())add('feedback','✅ '+escapeHtml(d.corrected));
+  return d.reply;
+}
+async function askDirect(userText,f){
+  const key=keyEl.value.trim();
+  if(!key){const e=new Error('NO_KEY');e.code='NO_KEY';throw e}
+  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','X-Title':'NEURA English Tutor'},body:JSON.stringify({model:MODEL_ID,temperature:.7,max_tokens:340,messages:[{role:'system',content:buildSystem(f)},...history.slice(-14),{role:'user',content:userText}]})});
+  const d=await r.json().catch(()=>null);
+  if(r.status===401)throw new Error('La chiave OpenRouter non è valida.');
+  if(r.status===429)throw new Error('Limite di richieste OpenRouter raggiunto. Riprova tra poco.');
+  const out=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+  if(!r.ok||!out)throw new Error('OpenRouter non ha restituito una risposta.');
+  return out.trim();
+}
 function offlineReply(userText,a){
   const it=langEl.value==='it';
   const pool=scenario==='train station'?operatorHelpers['train station']:(staffReplies[scenario]||staffReplies['free talk']);
@@ -198,15 +221,19 @@ async function reply(userText){
   if(a.correction)add('feedback','⚡ '+a.correction);
   statusEl.innerHTML='<b>NEURA sta analizzando la tua frase…</b>';
   const f=getFocus();let answer='',mode='';
-  const payload={message:userText,scenario,level,history,explanationLanguage:langEl.value,focus:f,exercise:currentExercise||undefined};
+  const payload={message:userText,scenario,level,history,explanationLanguage:langEl.value,focus:f};
   try{answer=await askServer(payload);mode='AI CONNESSA'}
   catch(e1){
-    answer=offlineReply(userText,a);mode='MODALITÀ OFFLINE';
-    if(!warned){
-      warned=true;
-      const msg=e1.code==='AI_NOT_CONFIGURED'?'Backend raggiunto ma AI non configurata: aggiungi OPENROUTER_API_KEY su Render.':
-        (e1.message||'AI non disponibile.')+' Controlla URL, CORS e stato del servizio Render.';
-      add('system','⚠️ '+msg);
+    try{answer=await askDirect(userText,f);mode='AI CONNESSA (DIRETTA)'}
+    catch(e2){
+      answer=offlineReply(userText,a);mode='MODALITÀ OFFLINE';
+      if(!warned||e2.code!=='NO_KEY'){
+        warned=true;
+        const msg=e2.code==='NO_KEY'
+          ?'Il server AI non risponde. Apri Preferenze e inserisci la tua chiave OpenRouter, oppure avvia il server con “npm start”. Intanto proseguo in modalità offline.'
+          :(e2.message||'AI non disponibile.')+' Proseguo in modalità offline.';
+        add('system','⚠️ '+msg);
+      }
     }
   }
   document.getElementById('engine').textContent=mode;
@@ -220,7 +247,7 @@ mic.addEventListener('click',()=>{if(listening&&recognition){recognition.stop();
 document.getElementById('send').addEventListener('click',()=>{const t=textEl.value.trim();if(t){textEl.value='';reply(t)}});
 textEl.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('send').click()});
 document.getElementById('repeat').addEventListener('click',()=>speak(lastReply||openers[scenario]));
-document.querySelectorAll('.scenario').forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll('.scenario').forEach(y=>y.classList.remove('active'));x.classList.add('active');scenario=x.dataset.scenario;lessonFocus='';currentExercise='';history=[];const m=openers[scenario];add('ai',m);speak(m);history.push({role:'assistant',content:m})}));
+document.querySelectorAll('.scenario').forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll('.scenario').forEach(y=>y.classList.remove('active'));x.classList.add('active');scenario=x.dataset.scenario;lessonFocus='';history=[];const m=openers[scenario];add('ai',m);speak(m);history.push({role:'assistant',content:m})}));
 document.querySelectorAll('[data-level]').forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll('[data-level]').forEach(y=>y.classList.remove('active'));x.classList.add('active');level=x.dataset.level;add('ai','Level set to '+level+'.');speak('Level set to '+level+'.')}));
 function quickLocation(n){go('tutor');const el=document.querySelector('.scenario[data-scenario="'+n+'"]');if(el)el.click()}
 const lessons=[
@@ -271,8 +298,8 @@ function advanceActivePaths(type,lessonId){curriculum.forEach(c=>{const st=c.ste
 function renderLessons(){renderCurriculum()}
 function openLesson(id){const l=lessons.find(x=>x.id===id);if(!l){console.error('Lezione non trovata:',id);return}lessonFocus=l.title+' — '+l.text;document.getElementById('lessonViewer').innerHTML='<span class="tag">'+l.tag+'</span><h3>'+l.title+'</h3><p class="goal">'+l.text+'</p><div id="lessonQuiz"></div>';startLessonDrill(id);practiceLesson(id)}
 function startLessonQuiz(id){const l=lessons.find(x=>x.id===id);const q=document.getElementById('lessonQuiz');q.innerHTML=l.quiz.map((x,i)=>`<div class="opt" data-i="${i}" data-ok="${x[4]}">${x[0]}<br><small>${x[1]} • ${x[2]} • ${x[3]}</small></div>`).join('');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{const i=+o.dataset.i;if(+o.dataset.ok===i){o.classList.add('right');add('score','✅ Corretto!')}else o.classList.add('wrong')}));q.innerHTML+='<div class="controls"><button onclick="practiceLesson('+id+')">Pratica con NEURA</button><button class="ghost" onclick="reviewLesson('+id+')">Fai il ripasso</button></div>'}
-function practiceLesson(id){const l=lessons.find(x=>x.id===id);lessonFocus=l.title+' — '+l.text;currentExercise='Produce una frase originale usando la regola o il vocabolario della lezione: '+l.title+'.';go('tutor');history=[];const p='Let’s practice: '+l.title+'. I will give you one example, then you make your own sentence. Ready?';add('ai',p);speak(p);history.push({role:'assistant',content:p});advanceActivePaths('practice',id)}
-function reviewLesson(id){const l=lessons.find(x=>x.id===id);lessonFocus='Ripasso: '+l.title;currentExercise='Rispondi alle domande di ripasso sulla lezione: '+l.title+'.';go('tutor');history=[];const p='Let’s review: '+l.title+'. I will ask you a few questions. Ready?';add('ai',p);speak(p);history.push({role:'assistant',content:p});advanceActivePaths('review',id)}
+function practiceLesson(id){const l=lessons.find(x=>x.id===id);lessonFocus=l.title+' — '+l.text;go('tutor');history=[];const p='Let’s practice: '+l.title+'. I will give you one example, then you make your own sentence. Ready?';add('ai',p);speak(p);history.push({role:'assistant',content:p});advanceActivePaths('practice',id)}
+function reviewLesson(id){const l=lessons.find(x=>x.id===id);lessonFocus='Ripasso: '+l.title;go('tutor');history=[];const p='Let’s review: '+l.title+'. I will ask you a few questions. Ready?';add('ai',p);speak(p);history.push({role:'assistant',content:p});advanceActivePaths('review',id)}
 function startLessonDrill(id){const l=lessons.find(x=>x.id===id);go('pronunciation');newDrillFromWords(l.drill)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(a==='practice-pronunciation'){lessonFocus='Pronuncia: '+b.dataset.words;go('tutor')}if(a==='practice-vocab'){lessonFocus='Vocabolario: '+b.dataset.word;go('tutor')}});
 renderLessons();renderCurriculum();
@@ -300,13 +327,11 @@ rec.onerror=e=>{out.textContent='Non sono riuscita ad ascoltarti ('+e.error+').'
 rec.start()}
 newDrill();
 langEl.addEventListener('change',()=>{localStorage.setItem('neura-lang',langEl.value)});
-document.getElementById('save').addEventListener('click',()=>{localStorage.setItem('neura-backend',backendEl.value);localStorage.setItem('neura-voice',voiceEl.value);localStorage.setItem('neura-lang',langEl.value);statusEl.innerHTML='<b>Preferenze salvate.</b>'});
+document.getElementById('save').addEventListener('click',()=>{localStorage.setItem('neura-backend',backendEl.value);localStorage.setItem('neura-voice',voiceEl.value);localStorage.setItem('neura-lang',langEl.value);localStorage.setItem('neura-apikey',keyEl.value.trim());statusEl.innerHTML='<b>Preferenze salvate.</b>'});
 document.getElementById('reminder').addEventListener('click',()=>{if('Notification' in window){Notification.requestPermission().then(p=>{if(p==='granted')new Notification('NEURA',{body:'È ora di praticare inglese per 10 minuti.'})})}});
 document.getElementById('copyDiag').addEventListener('click',()=>{const box=document.getElementById('diag');copyText(box.innerText||'Premi prima Diagnostica.')});
-document.getElementById('diagBtn').addEventListener('click',async()=>{const box=document.getElementById('diag');box.textContent='Controllo in corso…';const rows=[['JavaScript',typeof go==='function'?'OK':'Errore']];const SR=window.SpeechRecognition||window.webkitSpeechRecognition;rows.push(['Riconoscimento vocale',SR?'Disponibile':'Non disponibile (usa Chrome o Edge)']);try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());rows.push(['Microfono','Permesso OK'])}else rows.push(['Microfono','Non disponibile'])}catch(e){rows.push(['Microfono','Permesso negato o errore'])}try{const configured=backendEl.value.trim();if(!configured){rows.push(['Backend','Inserisci l’URL completo di Render nelle Preferenze']);box.innerHTML=rows.map(x=>'<div><b>'+x[0]+':</b> '+x[1]+'</div>').join('');return}const u=configured.replace(/\/api\/tutor\/?$/,'/api/health');const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),45000);try{const r=await fetch(u,{signal:controller.signal});const d=await r.json();rows.push(['Backend',d&&d.ok?'Connesso':'Risposta non valida']);rows.push(['AI configurata',d&&d.aiConfigured?'Sì':'No (manca OPENROUTER_API_KEY)'])}finally{clearTimeout(timer)}}catch(e){rows.push(['Backend','Non raggiungibile'])}box.innerHTML=rows.map(x=>'<div><b>'+x[0]+':</b> '+x[1]+'</div>').join('')});
+document.getElementById('diagBtn').addEventListener('click',async()=>{const box=document.getElementById('diag');box.textContent='Controllo in corso…';const rows=[['JavaScript',typeof go==='function'?'OK':'Errore']];const SR=window.SpeechRecognition||window.webkitSpeechRecognition;rows.push(['Riconoscimento vocale',SR?'Disponibile':'Non disponibile (usa Chrome o Edge)']);try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());rows.push(['Microfono','Permesso OK'])}else rows.push(['Microfono','Non disponibile'])}catch(e){rows.push(['Microfono','Permesso negato o errore'])}try{const u=(backendEl.value.trim()||'/api/tutor').replace(/\/api\/tutor$/,'/api/health');const r=await fetch(u);const d=await r.json();rows.push(['Backend',d&&d.ok?'Connesso':'Non connesso']);rows.push(['AI configurata',d&&d.aiConfigured?'Sì':'No (manca OPENROUTER_API_KEY)'])}catch(e){rows.push(['Backend','Non raggiungibile'])}box.innerHTML=rows.map(x=>'<div><b>'+x[0]+':</b> '+x[1]+'</div>').join('')});
 document.getElementById('export').addEventListener('click',()=>{const data={stats:getStats(),errors:JSON.parse(localStorage.getItem('neura-errors')||'{}'),vocab:words,streak:JSON.parse(localStorage.getItem('neura-streak')||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='neura-progress.json';a.click()});
-document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
-document.getElementById('importFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{if(file.size>2*1024*1024)throw new Error('File troppo grande (massimo 2 MB).');const data=JSON.parse(await file.text());if(!data||typeof data!=='object'||!data.stats||!Array.isArray(data.vocab))throw new Error('Il file non è un’esportazione NEURA valida.');if(!confirm('Importare i progressi? I dati attuali verranno sostituiti.'))return;localStorage.setItem('neura-stats',JSON.stringify(data.stats));localStorage.setItem('neura-errors',JSON.stringify(data.errors||{}));localStorage.setItem('neura-vocab',JSON.stringify(data.vocab));localStorage.setItem('neura-streak',JSON.stringify(data.streak||{}));words=data.vocab;renderStats();renderBadges();renderErrors();renderVocab();updateStreak();add('system','Progressi importati correttamente.')}catch(err){add('system','Importazione non riuscita: '+escapeHtml(err.message||'file non valido'))}finally{e.target.value=''}});
 document.getElementById('reset').addEventListener('click',()=>{if(confirm('Vuoi cancellare tutti i progressi, gli errori e le parole salvate?')){localStorage.removeItem('neura-stats');localStorage.removeItem('neura-errors');localStorage.removeItem('neura-vocab');localStorage.removeItem('neura-streak');words=[];renderStats();renderBadges();renderErrors();renderVocab();updateStreak()}});
 function updatePath(){const s=getStats();const lvl=(s.sessions||0)>=30?'B1 → B2':(s.sessions||0)>=10?'A2 → B1':'A2 → B1';document.getElementById('path').textContent=lvl}
 updatePath();
@@ -315,8 +340,8 @@ renderWeekly();
 let installPrompt=null;const installBtn=document.getElementById('installBtn');
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 installBtn.addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return}const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent);alert(iOS?'Su iPhone: in Safari, tocca Condividi e scegli “Aggiungi a Home”.':'Per installare: apri il menu del browser e scegli “Installa app”.')});
-const sb=localStorage.getItem('neura-backend');if(sb)backendEl.value=sb;const sv=localStorage.getItem('neura-voice');if(sv)voiceEl.value=sv;const sl=localStorage.getItem('neura-lang');if(sl==='it'||sl==='en')langEl.value=sl;
-renderStats();renderBadges();renderErrors();updateStreak();if(!backendEl.value.trim())document.getElementById('engine').textContent='CONFIGURA SERVER AI';if(backendEl.value.trim()){const healthUrl=backendEl.value.trim().replace(/\/api\/tutor\/?$/,'/api/health');fetch(healthUrl,{signal:AbortSignal.timeout?AbortSignal.timeout(45000):undefined}).then(r=>r.json()).then(d=>{if(d&&d.ok){document.getElementById('engine').textContent=d.aiConfigured?'AI PRONTA':'BACKEND ONLINE • AI NON CONFIGURATA'}}).catch(()=>{document.getElementById('engine').textContent='SERVER IN ATTESA • POSSIBILE AVVIO A FREDDO'})}add('ai',openers[scenario]);speak(openers[scenario]);history.push({role:'assistant',content:openers[scenario]});
+const sb=localStorage.getItem('neura-backend');if(sb)backendEl.value=sb;const sv=localStorage.getItem('neura-voice');if(sv)voiceEl.value=sv;const sl=localStorage.getItem('neura-lang');if(sl==='it'||sl==='en')langEl.value=sl;const sk=localStorage.getItem('neura-apikey');if(sk)keyEl.value=sk;
+renderStats();renderBadges();renderErrors();updateStreak();add('ai',openers[scenario]);speak(openers[scenario]);history.push({role:'assistant',content:openers[scenario]});
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
-  "name": "neura-english-tutor",
-  "version": "4.4.0",
+  "name": "neura-v3.3-diagnostics",
+  "version": "4.3.0",
   "private": true,
   "scripts": {
     "start": "node server.js",

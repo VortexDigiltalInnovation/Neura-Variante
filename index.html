@@ -8,247 +8,131 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>NEURA v4 — English Learning Tutor</title>
 <style>
-:root{--bg:#04060d;--panel:rgba(13,19,36,.8);--neon:#5df2ff;--violet:#8b5cf6;--pink:#ff4fd8;--text:#e9f5ff;--muted:#8ea3c4;--ok:#39ffb0;--bad:#ff5d7a}
+:root{--bg:#04060d;--panel:rgba(13,19,36,.85);--neon:#5df2ff;--violet:#8b5cf6;--pink:#ff4fd8;--text:#e9f5ff;--muted:#8ea3c4;--ok:#39ffb0;--bad:#ff5d7a}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 .bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 600px at 10% 5%,rgba(93,242,255,.18),transparent 60%),radial-gradient(800px 600px at 90% 10%,rgba(139,92,246,.22),transparent 60%),linear-gradient(180deg,#03050b,#070b17)}
-.grid{position:fixed;inset:0;z-index:-1;background-image:linear-gradient(rgba(93,242,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(93,242,255,.05) 1px,transparent 1px);background-size:50px 50px;mask-image:radial-gradient(circle at 50% 20%,black 15%,transparent 80%)}
-.shell{max-width:1100px;margin:auto;padding:14px;padding-bottom:90px}
+.shell{max-width:1100px;margin:auto;padding:14px;padding-bottom:96px}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,#5df2ff,#8b5cf6 55%,#ff4fd8);box-shadow:0 0 22px rgba(93,242,255,.4)}
 .logo span{color:#04121a;font-size:20px}
-.ver{font-size:9px;color:var(--muted);letter-spacing:.16em;border:1px solid rgba(93,242,255,.25);padding:3px 7px;border-radius:99px}
-.brand h1{font-size:17px;letter-spacing:.12em}.brand small{color:var(--muted);display:block;font-size:8px;letter-spacing:.2em}
+.brand h1{font-size:17px;letter-spacing:.12em}
+.brand small{color:var(--muted);display:block;font-size:8px;letter-spacing:.2em}
 .chip{border:1px solid rgba(93,242,255,.25);background:rgba(93,242,255,.08);color:var(--neon);padding:6px 10px;border-radius:999px;font-size:9px;font-weight:800}
 .card{background:var(--panel);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:15px;backdrop-filter:blur(18px);margin-bottom:12px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .card h2{font-size:10px;letter-spacing:.16em;color:var(--muted);margin-bottom:10px;text-transform:uppercase}
 .grid2{display:grid;grid-template-columns:1.5fr .9fr;gap:12px}
 @media(max-width:900px){.grid2{grid-template-columns:1fr}}
-.tutor{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-.orb{width:58px;height:58px;border-radius:50%;background:conic-gradient(from 0deg,var(--neon),var(--violet),var(--pink),var(--neon));animation:spin 8s linear infinite;position:relative;box-shadow:0 0 30px rgba(139,92,246,.4)}
-.orb::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#070a14}
-.orb span{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;z-index:2}
-@keyframes spin{to{transform:rotate(360deg)}}
-.status{font-size:11px;color:var(--muted)}.status b{color:var(--text)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.metric{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px}
+.metric b{display:block;font-size:17px}
+.metric span{font-size:7px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+button{border:0;cursor:pointer;font:inherit;font-weight:800;border-radius:11px;padding:9px 13px;color:#04121a;background:linear-gradient(135deg,var(--neon),var(--violet))}
+button.ghost{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.16)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap;align-items:center}
+.goal{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:9px}
+.goal b{color:var(--text)}
+.screen{display:none}
+.screen.active{display:block}
+.lesson{border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);border-radius:13px;padding:11px;margin-bottom:8px;cursor:pointer}
+.lesson:hover,.lesson:focus-visible{border-color:var(--neon);outline:none}
+.lesson h3{font-size:12px;margin-bottom:4px}
+.lesson p{font-size:10px;color:var(--muted);line-height:1.55}
+.tag{display:inline-block;font-size:8px;letter-spacing:.1em;padding:2px 6px;border-radius:99px;background:rgba(93,242,255,.12);color:var(--neon);margin-bottom:5px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filters button{padding:6px 9px;font-size:9px}
+.opt{border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);border-radius:11px;padding:9px;margin-bottom:7px;cursor:pointer;font-size:11px}
+.opt.right{border-color:var(--ok);background:rgba(57,255,176,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,93,122,.12)}
 .chat{height:300px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding-right:4px}
 .msg{max-width:88%;padding:10px 12px;border-radius:13px;font-size:12px;line-height:1.5;border:1px solid rgba(255,255,255,.09);white-space:pre-wrap}
 .ai{align-self:flex-start;background:rgba(93,242,255,.08);border-color:rgba(93,242,255,.22)}
 .user{align-self:flex-end;background:rgba(139,92,246,.14);border-color:rgba(139,92,246,.32)}
 .feedback{align-self:flex-start;background:rgba(255,209,102,.08);border-color:rgba(255,209,102,.28);font-size:11px}
-.controls{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap;align-items:center}
-button{border:0;cursor:pointer;font:inherit;font-weight:800;border-radius:11px;padding:9px 13px;color:#04121a;background:linear-gradient(135deg,var(--neon),var(--violet))}
-button.ghost{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.16)}
-.mic{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:linear-gradient(135deg,var(--pink),var(--violet))}
-.listening .mic{animation:pulse 1.2s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 12px rgba(255,79,216,.35)}50%{box-shadow:0 0 34px rgba(255,79,216,.8)}}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
-.metric{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px}
-.metric b{display:block;font-size:17px}.metric span{font-size:7px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
-.bar{height:5px;background:rgba(255,255,255,.09);border-radius:99px;margin-top:6px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon),var(--violet));transition:.6s}
-.scenarios{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.scenario{padding:8px;border-radius:11px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;font-size:10px}
-.scenario.active{border-color:var(--neon);background:rgba(93,242,255,.1)}
-.level{display:flex;gap:5px;margin-bottom:9px}
-.level button{flex:1;padding:7px;font-size:9px}
-.level button.active{background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff}
-.goal{font-size:10px;color:var(--muted);line-height:1.6}.goal b{color:var(--text)}
-input,select{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:var(--text);padding:9px;border-radius:10px;font:inherit;font-size:11px;margin-bottom:7px}
-label{font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:4px}
-.tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(7,10,20,.94);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:20}
-.tabbar button{background:none;color:var(--muted);font-size:8px;display:grid;place-items:center;gap:2px;padding:4px 6px;border-radius:9px}
+input,select,textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:var(--text);border-radius:11px;padding:10px;font:inherit;font-size:12px}
+label{display:block;font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin:9px 0 5px}
+.word{display:flex;justify-content:space-between;gap:8px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);border-radius:11px;padding:8px;margin-bottom:6px;font-size:11px}
+.word span{color:var(--muted)}
+.badge-card{border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);border-radius:12px;padding:9px;text-align:center;font-size:9px}
+.badge-card.locked{opacity:.4}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:7px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:rgba(5,8,17,.92);border-top:1px solid rgba(255,255,255,.08);backdrop-filter:blur(18px);padding:8px 4px;z-index:50}
+.tabbar button{background:none;color:var(--muted);font-size:9px;display:grid;place-items:center;gap:3px;padding:5px 8px;border-radius:10px}
 .tabbar button.active{color:var(--neon);background:rgba(93,242,255,.09)}
 .tabbar div{font-size:14px}
-.screen{display:none}.screen.active{display:block}
-.lesson{border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);border-radius:13px;padding:11px;margin-bottom:8px;cursor:pointer}.lesson:focus-visible{border-color:var(--neon);outline:none}
-.lesson h3{font-size:12px;margin-bottom:4px}.lesson p{font-size:10px;color:var(--muted);line-height:1.55}
-.tag{display:inline-block;font-size:8px;letter-spacing:.1em;padding:2px 6px;border-radius:99px;background:rgba(93,242,255,.12);color:var(--neon);margin-bottom:5px}
-.vocab{display:flex;flex-direction:column;gap:6px;font-size:11px}
-.word{display:flex;justify-content:space-between;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:8px 10px;border-radius:10px}
-.word span{color:var(--muted);font-size:9px}
-.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.badge-card{padding:9px;border-radius:11px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
-.badge-card.locked{opacity:.4}
-.badge-card div{font-size:17px}.badge-card b{display:block;font-size:9px;margin-top:3px}.badge-card span{font-size:8px;color:var(--muted)}
-footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;letter-spacing:.12em}
+.error{color:var(--bad);font-size:11px;margin-top:8px;white-space:pre-wrap}
 </style>
 </head>
 <body>
-<div class="bg"></div><div class="grid"></div>
+<div class="bg"></div>
 <div class="shell">
 <header>
-<div class="brand"><div class="logo"><span>N</span></div><div><h1>NEURA</h1><small>FREE AI ENGLISH TUTOR</small></div><div class="ver">v2.3</div></div>
-<div class="chip" id="engine">READY</div>
+ <div class="brand"><div class="logo"><span>N</span></div><div><h1>NEURA</h1><small>ENGLISH LEARNING TUTOR</small></div></div>
+ <div class="chip">v4.0</div>
 </header>
+
 <section class="screen active" id="home">
-<div class="card"><h2>Benvenuto</h2><div class="goal">Oggi: <b>1 sessione vocale</b>, <b>1 esercizio di pronuncia</b> e <b>10 parole nuove</b>.<br>Giorni di fila: <b id="streak">0 giorni</b><br>Percorso: <b id="path">A2 → B1</b></div>
-<div class="controls"><button onclick="go('tutor')">Inizia sessione</button><button class="ghost" onclick="go('lessons')">Lezioni</button><button class="ghost" id="installBtn">📲 Installa</button></div></div>
-<div class="card"><h2>Il tuo piano di oggi</h2><div class="goal" id="dailyPlan">1. <b>Lezione:</b> To be<br>2. <b>Ripasso:</b> vocabolario in scadenza<br>3. <b>Conversazione:</b> pratica con NEURA</div><div class="metrics" id="progressSummary"></div><div class="controls"><button onclick="go('lessons')">Lezione</button><button class="ghost" onclick="go('pronunciation')">Pronuncia</button><button class="ghost" onclick="quickLocation('train station')">Stazione</button></div></div>
-<div class="card"><h2>Come procedere</h2><div class="goal">1. <b>Ascolta</b> la lezione.<br>2. <b>Ripeti</b> la pronuncia.<br>3. <b>Parla</b> con il tutor.<br>4. <b>Correggi</b> gli errori.<br>5. <b>Salva</b> le parole nuove.<br>6. <b>Ripassa</b> dopo 24 ore.</div><div class="controls"><button onclick="go('lessons')">Inizia dalla lezione</button><button class="ghost" onclick="go('pronunciation')">Pronuncia</button><button class="ghost" onclick="go('tutor')">Parla</button></div></div>
-<div class="card"><h2>Situazioni pratiche</h2><div class="controls"><button class="ghost" onclick="quickLocation('airport check-in')">🛫 Aeroporto</button><button class="ghost" onclick="quickLocation('train station')">🚉 Stazione</button><button class="ghost" onclick="quickLocation('hotel reception')">🏨 Hotel</button><button class="ghost" onclick="quickLocation('restaurant')">🍽️ Ristorante</button><button class="ghost" onclick="quickLocation('asking directions')">🧭 Indicazioni</button><button class="ghost" onclick="quickLocation('taxi')">🚕 Taxi</button></div></div>
+ <div class="card">
+  <h2>Benvenuta</h2>
+  <div class="goal">NEURA ti aiuta a imparare l’inglese con lezioni, conversazioni, pronuncia, vocabolario e ripasso.</div>
+  <div class="metrics" id="progressSummary"></div>
+  <div class="controls"><button data-go="lessons">Inizia le lezioni</button><button class="ghost" data-go="tutor">Parla con NEURA</button><button class="ghost" id="installBtn">📲 Installa</button></div>
+ </div>
+ <div class="card"><h2>Il tuo piano di oggi</h2><div class="goal" id="dailyPlan"></div></div>
 </section>
-<section class="screen" id="tutor">
-<div class="grid2">
-<div class="card">
-<div class="tutor"><div class="orb"><span>🧠</span></div><div><b>NEURA Tutor</b><div class="status" id="status">Premi il microfono e parla in inglese.</div></div></div>
-<div class="chat" id="chat"></div>
-<div class="controls"><button class="mic" id="mic">🎙️</button><input type="text" id="text" placeholder="Scrivi in inglese…"><button id="send">Invia</button><button class="ghost" id="repeat">Ripeti</button></div>
-</div>
-<aside>
-<div class="card"><h2>Analisi della frase</h2>
-<div class="metrics"><div class="metric"><b id="pron">—</b><span>Pronuncia</span><div class="bar"><i id="pronBar"></i></div></div><div class="metric"><b id="gram">—</b><span>Grammatica</span><div class="bar"><i id="gramBar"></i></div></div><div class="metric"><b id="flu">—</b><span>Scorrevolezza</span><div class="bar"><i id="fluBar"></i></div></div></div>
-<div id="corrections" class="goal">Scrivi o pronuncia una frase in inglese: NEURA ti risponderà e ti aiuterà a correggerla.</div>
-<div class="goal" style="margin-top:8px"><b>Errori da ripassare:</b><br><span id="errorHistory">Nessun errore rilevato.</span></div>
-</div>
-<div class="card"><h2>Conversazione</h2>
-<div class="level"><button class="active" data-level="A2">A2</button><button data-level="B1">B1</button><button data-level="B2">B2</button><button data-level="C1">C1</button></div>
-<div class="scenarios">
-<div class="scenario active" data-scenario="free talk">💬 Conversazione libera</div><div class="scenario" data-scenario="airport check-in">🛫 Check-in aeroporto</div><div class="scenario" data-scenario="airport security">🛃 Sicurezza aeroporto</div><div class="scenario" data-scenario="train station">🚉 Stazione</div><div class="scenario" data-scenario="hotel reception">🏨 Hotel</div><div class="scenario" data-scenario="restaurant">🍽️ Ristorante</div><div class="scenario" data-scenario="pharmacy">💊 Farmacia</div><div class="scenario" data-scenario="shopping">🛍️ Negozio</div><div class="scenario" data-scenario="asking directions">🧭 Indicazioni</div><div class="scenario" data-scenario="taxi">🚕 Taxi</div><div class="scenario" data-scenario="job interview">💼 Colloquio</div><div class="scenario" data-scenario="business meeting">📈 Business</div><div class="scenario" data-scenario="IELTS speaking">🎓 IELTS</div>
-</div>
-</div>
-</aside>
-</div>
-</section>
+
 <section class="screen" id="lessons">
-<div class="grid2">
-<div><div class="card"><h2>Libreria lezioni</h2><div id="lessonList"></div></div><div class="card"><h2>Lezione aperta</h2><div id="lessonViewer"><div class="goal">Scegli una lezione.</div></div></div></div>
-<aside><div class="card"><h2>Il tuo vocabolario</h2><div class="vocab" id="vocab"></div><div class="controls"><button onclick="addWord()">Aggiungi</button><button class="ghost" onclick="reviewWords()">Ripasso</button></div><div id="reviewArea" class="goal" style="margin-top:8px"></div></div></aside>
-</div>
+ <div class="grid2">
+  <div>
+   <div class="card"><h2>Libreria lezioni</h2><div class="filters" id="lessonFilters"></div><div id="lessonList"></div></div>
+   <div class="card"><h2>Lezione aperta</h2><div id="lessonViewer"><div class="goal">Scegli una lezione.</div></div></div>
+  </div>
+  <aside><div class="card"><h2>Il tuo vocabolario</h2><div id="vocab"></div><div class="controls"><button id="addWordBtn">Aggiungi</button><button class="ghost" id="reviewBtn">Ripasso</button></div><div id="reviewArea" class="goal" style="margin-top:8px"></div></div></aside>
+ </div>
 </section>
+
+<section class="screen" id="tutor">
+ <div class="card">
+  <h2>NEURA Tutor</h2>
+  <div class="goal">Situazione: <select id="scenario"><option value="free talk">Conversazione libera</option><option value="airport check-in">Aeroporto — check-in</option><option value="train station">Stazione</option><option value="hotel reception">Hotel</option><option value="restaurant">Ristorante</option><option value="job interview">Colloquio</option><option value="IELTS speaking">IELTS</option></select></div>
+  <div class="chat" id="chat"></div>
+  <div class="controls"><input id="text" placeholder="Scrivi in inglese…"><button id="sendBtn">Invia</button><button class="ghost" id="speakBtn">🔊 Ripeti</button></div>
+  <div class="error" id="tutorError"></div>
+ </div>
+</section>
+
 <section class="screen" id="pronunciation">
-<div class="card"><h2>Esercizi di pronuncia</h2><div id="drillArea" class="vocab"></div><div class="controls"><button onclick="newDrill()">Nuovo drill</button><button class="ghost" onclick="recordDrill()">Registra e valuta</button></div><div id="drillResult" class="goal" style="margin-top:8px"></div></div>
+ <div class="card"><h2>Pronuncia</h2><div id="drillArea" class="goal"></div><div class="controls"><button id="newDrillBtn">Nuovo drill</button><button class="ghost" id="listenDrillBtn">🔊 Ascolta</button></div><div id="drillResult" class="goal"></div></div>
 </section>
+
 <section class="screen" id="progress">
-<div class="card"><h2>I tuoi progressi</h2><div class="metrics"><div class="metric"><b id="sessions">0</b><span>Sessioni</span></div><div class="metric"><b id="minutes">0</b><span>Minuti</span></div><div class="metric"><b id="words">0</b><span>Parole</span></div></div></div>
-<div class="card"><h2>Badge</h2><div class="badges" id="badges"></div></div>
-<div class="card"><h2>Analisi settimanale</h2><div class="goal">Sessioni: <b id="wSessions">0</b><br>Drill: <b id="wDrills">0</b><br>Parole: <b id="wWords">0</b><br>Errori più frequenti: <b id="wErrors">Nessuno</b></div><div class="controls"><button onclick="go('tutor')">Continua a praticare</button><button class="ghost" onclick="go('lessons')">Ripassa lezioni</button></div></div>
+ <div class="card"><h2>Progressi</h2><div class="metrics" id="progressMetrics"></div><div class="badges" id="badges"></div></div>
 </section>
+
 <section class="screen" id="settings">
-<div class="card"><h2>Preferenze</h2>
-<label>Indirizzo del server AI</label><input type="text" id="backend" value="/api/tutor">
-<label>Chiave OpenRouter (modalità diretta)</label><input type="password" id="apikey" placeholder="sk-or-v1-..."><p class="goal">Serve quando l’app è installata sul telefono e non c’è un server collegato. La chiave resta salvata solo su questo dispositivo.</p>
-<label>Voce del tutor</label><select id="voice"><option value="en-GB">Britannico</option><option value="en-US">Americano</option></select>
-<label>Lingua delle spiegazioni</label><select id="lang"><option value="it" selected>Italiano naturale</option><option value="en">Inglese</option></select>
-<div class="controls"><button id="save">Salva preferenze</button><button class="ghost" id="reminder">Promemoria</button><button class="ghost" id="export">Esporta</button><button class="ghost" id="reset">Azzera</button></div>
-</div>
+ <div class="card"><h2>Preferenze</h2>
+  <label>Indirizzo del server AI</label><input id="backend" value="/api/tutor">
+  <label>Livello</label><select id="level"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option></select>
+  <div class="controls"><button id="saveSettingsBtn">Salva</button></div>
+  <div class="goal" id="settingsMsg"></div>
+ </div>
 </section>
-<footer>NEURA v2.3 • GRATUITA • OFFLINE READY</footer>
 </div>
+
 <nav class="tabbar">
-<button class="active" data-screen="home"><div>🏠</div>Home</button>
-<button data-screen="tutor"><div>🎙️</div>Tutor</button>
-<button data-screen="lessons"><div>📚</div>Lezioni</button>
-<button data-screen="pronunciation"><div>🔊</div>Voice</button>
-<button data-screen="progress"><div>📊</div>Progressi</button>
-<button data-screen="settings"><div>⚙️</div>Set</button>
+ <button data-go="home" class="active"><div>🏠</div>Home</button>
+ <button data-go="lessons"><div>📚</div>Lezioni</button>
+ <button data-go="tutor"><div>💬</div>Tutor</button>
+ <button data-go="pronunciation"><div>🎙️</div>Voce</button>
+ <button data-go="progress"><div>📈</div>Progressi</button>
 </nav>
+
 <script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-function go(id){const el=document.getElementById(id);if(!el){console.error('Schermata non trovata:',id);return}document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.tabbar button').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));window.scrollTo(0,0)}
-document.querySelectorAll('.tabbar button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.screen)));
-const chat=document.getElementById('chat'),mic=document.getElementById('mic'),statusEl=document.getElementById('status'),textEl=document.getElementById('text'),backendEl=document.getElementById('backend'),voiceEl=document.getElementById('voice'),langEl=document.getElementById('lang'),keyEl=document.getElementById('apikey');
-let lessonFocus='';
-function getFocus(){const errors=Object.entries(JSON.parse(localStorage.getItem('neura-errors')||'{}')).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);return{lesson:lessonFocus,errors,vocabulary:words.slice(-8).map(w=>w.en)}}
-let scenario='free talk',level='A2',listening=false,recognition=null,lastReply='',history=[];
-const openers={'free talk':"Hi! I’m your English tutor. What would you like to talk about today?",'airport check-in':"Good morning, welcome to check-in. How can I help you?",'airport security':"Good morning. This is security control. How can I help you?",'train station':"Good morning! Welcome to Central Station. I’m a traveler and I need help with my journey.",'hotel reception':"Good evening, welcome to the Grand Aurora Hotel. How can I help you?",'restaurant':"Good evening! Welcome to Aurora Restaurant. How can I help you?",'pharmacy':"Hello, welcome to the pharmacy. How can I help you?",'shopping':"Hello, welcome to the store. How can I help you?",'asking directions':"Hello. Do you need help finding somewhere?",'taxi':"Good afternoon, this is City Taxi. How can I help you?",'job interview':"Let’s practice a job interview. Tell me about your experience.",'business meeting':"Let’s simulate a business meeting. Please present your project.",'IELTS speaking':"IELTS Speaking Part 1. Please introduce yourself."};
-const operatorHelpers={'train station':["Good morning. Where would you like to go?","A single or return ticket?","The next train leaves at 14:15 from platform 4.","A return ticket costs 45 euros.","The direct train takes about two hours.","The last train tonight leaves at 22:30."]};
-const staffReplies={'airport check-in':["May I see your passport and booking confirmation, please?","Would you like a window or an aisle seat?","Do you have any bags to check in?","Your boarding gate is B12."],'airport security':["Please place your bag in the tray.","Do you have any liquids over 100 ml?","Please place your laptop in a separate tray."],'hotel reception':["Do you have a reservation?","Your room is on the third floor.","Breakfast is served from 7:00 to 10:00."],'restaurant':["Would you like to see the menu?","Would you like a starter or main course?","Our special today is grilled salmon."],'pharmacy':["What symptoms do you have?","Do you have a prescription?","Take one tablet twice a day."],'shopping':["What are you looking for?","What size would you like?","Would you like to try it on?"],'asking directions':["Where would you like to go?","Go straight and turn left.","The station is five minutes away."],'taxi':["Where would you like to go?","It will take twenty minutes.","The fare is twenty-five euros."],'job interview':["Tell me about your experience.","Why do you want this role?"],'business meeting':["Please present your project.","What is the main challenge?"],'IELTS speaking':["Please introduce yourself.","Describe where you live."],'free talk':["Can you tell me more?","Why is that important?"]};
-function add(cls,t){const d=document.createElement('div');d.className='msg '+cls;if(cls==='system')d.innerHTML=t;else d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
-function speak(t){lastReply=t;if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.lang=voiceEl.value;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}}
-function getStats(){return JSON.parse(localStorage.getItem('neura-stats')||'{}')}
-function bump(k,v=1){const s=getStats();s[k]=(s[k]||0)+v;localStorage.setItem('neura-stats',JSON.stringify(s));renderStats();renderBadges()}
-function renderStats(){const s=getStats();document.getElementById('sessions').textContent=s.sessions||0;document.getElementById('minutes').textContent=s.minutes||0;document.getElementById('words').textContent=s.words||0;renderProgress()}
-function renderBadges(){const s=getStats();const items=[['🔥','Prima sessione',s.sessions>=1,'1 sessione'],['🗣️','10 conversazioni',s.sessions>=10,'10 sessioni'],['🎯','Pronuncia',((s.drills||0)>=20),'20 drill'],['💼','Business',(s.business||0)>=10,'10 role-play'],['🎓','IELTS',(s.ielts||0)>=3,'3 simulazioni']];document.getElementById('badges').innerHTML=items.map(x=>`<div class="badge-card ${x[2]?'':'locked'}"><div>${x[0]}</div><b>${x[1]}</b><span>${x[2]?'Sbloccato':x[3]}</span></div>`).join('')}
-function renderProgress(){
- const st=lessonState();const done=Object.keys(st.completed||{}).length;
- const xp=st.xp||0;const lvl=Math.max(1,Math.floor(xp/50)+1);
- const el=document.getElementById('progressSummary');
- if(el)el.innerHTML=`<div class="metric"><b>${done}/${lessons.length}</b><span>lezioni</span></div><div class="metric"><b>${xp}</b><span>XP</span></div><div class="metric"><b>Livello ${lvl}</b><span>NEURA</span></div>`;
- const plan=document.getElementById('dailyPlan');
- if(plan){const next=lessons.find(l=>!st.completed[l.id]);plan.innerHTML=next?`1. <b>Lezione:</b> ${next.title}<br>2. <b>Ripasso:</b> vocabolario in scadenza<br>3. <b>Conversazione:</b> pratica con NEURA`:'Hai completato tutte le lezioni disponibili. Continua con il tutor e il ripasso.'}
-}
-function updateStreak(){const today=new Date().toDateString();const d=JSON.parse(localStorage.getItem('neura-streak')||'{}');const y=new Date(Date.now()-86400000).toDateString();if(d.last!==today){d.streak=d.last===y?(d.streak||0)+1:1;d.last=today;localStorage.setItem('neura-streak',JSON.stringify(d))}document.getElementById('streak').textContent=(JSON.parse(localStorage.getItem('neura-streak')||'{}').streak||0)+' giorni'}
-function renderErrors(){const e=JSON.parse(localStorage.getItem('neura-errors')||'{}');const l=Object.entries(e).sort((a,b)=>b[1]-a[1]).slice(0,5);document.getElementById('errorHistory').textContent=l.length?l.map(x=>x[0]+' • '+x[1]).join(' | '):'Nessun errore rilevato.'}
-function trackError(t){const e=JSON.parse(localStorage.getItem('neura-errors')||'{}');e[t]=(e[t]||0)+1;localStorage.setItem('neura-errors',JSON.stringify(e));renderErrors()}
-function localAnalysis(t){const w=t.trim().split(/\s+/).filter(Boolean).length;const pron=Math.min(97,64+w*1.4),gram=Math.min(96,66+w*1.5),flu=Math.min(98,62+w*1.8);document.getElementById('pron').textContent=Math.round(pron);document.getElementById('gram').textContent=Math.round(gram);document.getElementById('flu').textContent=Math.round(flu);document.getElementById('pronBar').style.width=pron+'%';document.getElementById('gramBar').style.width=gram+'%';document.getElementById('fluBar').style.width=flu+'%';let f=[];if(/\bI am agree\b/i.test(t)){f.push('La forma corretta è “I agree”, non “I am agree”.');trackError('I am agree')}if(/\bI have go\b/i.test(t)){f.push('Per un’azione conclusa nel passato, usa il past simple: “I went”.');trackError('Past simple')}if(/\bI am interesting in\b/i.test(t)){f.push('La forma corretta è “I’m interested in improving”.');trackError('Interested in')}if(/\bpeoples\b/i.test(t)){f.push('“People” è già plurale: non aggiungere la -s.');trackError('Plurale')}if(/\binformations\b/i.test(t)){f.push('“Information” è uncountable: non si usa al plurale.');trackError('Uncountable')}return{pron:Math.round(pron),gram:Math.round(gram),flu:Math.round(flu),correction:f.join(' '),words:w}}
-const MODEL_ID='openai/gpt-4o-mini';
-let offlineIdx=0,warned=false;
-function buildSystem(f){
-  const role=scenario==='train station'
-    ?'The USER is the ticket-office operator. You are the traveler/customer: ask about tickets, platforms, times, delays and routes. Never answer as the operator.'
-    :'a warm English tutor for Italian speakers.';
-  const it=langEl.value==='it';
-  return ['You are NEURA, '+role,
-    'Student CEFR level: '+level+'. Scenario: '+scenario+'.',
-    f.lesson?'Current lesson focus: '+f.lesson+'.':'',
-    f.errors.length?'Frequent student errors to address when relevant: '+f.errors.join('; ')+'.':'',
-    f.vocabulary.length?'Recently saved vocabulary (use naturally, max two): '+f.vocabulary.join(', ')+'.':'',
-    'Read the latest message in the context of the whole conversation and answer exactly what the student said. Never ignore it.',
-    'Speak simple natural English suited to the level. If the student writes Italian, encourage English and give a starter sentence.',
-    it?'Explain corrections in natural idiomatic Italian, like a friendly Italian English teacher. Never translate literally.':'Explain corrections in simple English.',
-    'If the sentence has a mistake: 1) give the corrected sentence, 2) explain briefly, 3) continue the roleplay. If it is correct, praise briefly and continue.',
-    'Always end with ONE short relevant question. Maximum 90 words.'].filter(Boolean).join('\n');
-}
-async function askServer(payload){
-  const r=await fetch(backendEl.value.trim()||'/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-  const raw=await r.text();let d=null;try{d=JSON.parse(raw)}catch(_){}
-  if(!d||!r.ok||!d.reply){const e=new Error(d&&d.error?d.error:'Server AI non raggiungibile.');e.code=d&&d.code||'SERVER_UNREACHABLE';throw e}
-  return d.reply;
-}
-async function askDirect(userText,f){
-  const key=keyEl.value.trim();
-  if(!key){const e=new Error('NO_KEY');e.code='NO_KEY';throw e}
-  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','X-Title':'NEURA English Tutor'},body:JSON.stringify({model:MODEL_ID,temperature:.7,max_tokens:340,messages:[{role:'system',content:buildSystem(f)},...history.slice(-14),{role:'user',content:userText}]})});
-  const d=await r.json().catch(()=>null);
-  if(r.status===401)throw new Error('La chiave OpenRouter non è valida.');
-  if(r.status===429)throw new Error('Limite di richieste OpenRouter raggiunto. Riprova tra poco.');
-  const out=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
-  if(!r.ok||!out)throw new Error('OpenRouter non ha restituito una risposta.');
-  return out.trim();
-}
-function offlineReply(userText,a){
-  const it=langEl.value==='it';
-  const pool=scenario==='train station'?operatorHelpers['train station']:(staffReplies[scenario]||staffReplies['free talk']);
-  const line=pool[offlineIdx++%pool.length];
-  const fix=a.correction?(it?a.correction+' ':a.correction+' '):'';
-  return fix+line;
-}
-async function reply(userText){
-  add('user',userText);
-  const a=localAnalysis(userText);bump('words',a.words);
-  if(a.correction)add('feedback','⚡ '+a.correction);
-  statusEl.innerHTML='<b>NEURA sta analizzando la tua frase…</b>';
-  const f=getFocus();let answer='',mode='';
-  const payload={message:userText,scenario,level,history,explanationLanguage:langEl.value,focus:f};
-  try{answer=await askServer(payload);mode='AI CONNESSA'}
-  catch(e1){
-    try{answer=await askDirect(userText,f);mode='AI CONNESSA (DIRETTA)'}
-    catch(e2){
-      answer=offlineReply(userText,a);mode='MODALITÀ OFFLINE';
-      if(!warned||e2.code!=='NO_KEY'){
-        warned=true;
-        const msg=e2.code==='NO_KEY'
-          ?'Il server AI non risponde. Apri Preferenze e inserisci la tua chiave OpenRouter, oppure avvia il server con “npm start”. Intanto proseguo in modalità offline.'
-          :(e2.message||'AI non disponibile.')+' Proseguo in modalità offline.';
-        add('system','⚠️ '+msg);
-      }
-    }
-  }
-  document.getElementById('engine').textContent=mode;
-  add('ai',answer);speak(answer);
-  history.push({role:'user',content:userText},{role:'assistant',content:answer});
-  bump('sessions');bump('minutes',5);
-  statusEl.innerHTML='<b>Pronta per la frase successiva.</b>';
-}
-function startListening(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){statusEl.innerHTML='<b>Questo browser non supporta il riconoscimento vocale. Prova con Chrome o Edge.</b>';return}recognition=new SR();recognition.lang='en-US';recognition.interimResults=true;recognition.continuous=false;recognition.onstart=()=>{listening=true;document.body.classList.add('listening');statusEl.innerHTML='<b>In ascolto…</b>'};recognition.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;textEl.value=t};recognition.onerror=e=>{statusEl.innerHTML='<b>Errore:</b> '+e.error;listening=false;document.body.classList.remove('listening')};recognition.onend=()=>{listening=false;document.body.classList.remove('listening');const t=textEl.value.trim();if(t){textEl.value='';reply(t)}else statusEl.innerHTML='<b>Non ho sentito nulla. Riprova.</b>'};recognition.start()}
-mic.addEventListener('click',()=>{if(listening&&recognition){recognition.stop();return}startListening()});
-document.getElementById('send').addEventListener('click',()=>{const t=textEl.value.trim();if(t){textEl.value='';reply(t)}});
-textEl.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('send').click()});
-document.getElementById('repeat').addEventListener('click',()=>speak(lastReply||openers[scenario]));
-document.querySelectorAll('.scenario').forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll('.scenario').forEach(y=>y.classList.remove('active'));x.classList.add('active');scenario=x.dataset.scenario;lessonFocus='';history=[];const m=openers[scenario];add('ai',m);speak(m);history.push({role:'assistant',content:m})}));
-document.querySelectorAll('[data-level]').forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll('[data-level]').forEach(y=>y.classList.remove('active'));x.classList.add('active');level=x.dataset.level;add('ai','Level set to '+level+'.');speak('Level set to '+level+'.')}));
-function quickLocation(n){go('tutor');const el=document.querySelector('.scenario[data-scenario="'+n+'"]');if(el)el.click()}
+'use strict';
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('SW',e)})}
+
 const lessons=[
 {id:1,level:'A1',cat:'grammar',tag:'GRAMMATICA • A1',title:'To be',goal:'Presentarti e descrivere persone o cose.',text:'I am, you are, he/she/it is.',vocab:[['student','studente/studentessa'],['from','di / proveniente da'],['teacher','insegnante']],examples:['I am a student.','She is from Italy.','We are happy.'],dialogue:[['Hi! What is your name?','My name is Marco.'],['Where are you from?','I am from Italy.']],quiz:[['I ___ a student.','am','is','are',0],['She ___ from Italy.','am','is','are',1]]},
 {id:2,level:'A1',cat:'vocabulary',tag:'VOCABOLARIO • A1',title:'Everyday objects',goal:'Parlare di oggetti comuni.',text:'Parole utili per la vita quotidiana.',vocab:[['book','libro'],['phone','telefono'],['key','chiave'],['bag','borsa'],['water','acqua']],examples:['This is my phone.','I have a book.','Where is my key?'],dialogue:[['What is this?','It is my phone.'],['Do you have a book?','Yes, I have a book.']],quiz:[['I need my ___ to open the door.','key','water','book',0],['I drink ___ every morning.','coffee','key','bag',0]]},
@@ -258,151 +142,189 @@ const lessons=[
 {id:6,level:'A2',cat:'travel',tag:'VIAGGIO • A2',title:'At the airport',goal:'Fare il check-in e capire informazioni utili.',text:'Parole utili per aeroporto e voli.',vocab:[['check-in','check-in'],['boarding pass','carta d’imbarco'],['gate','gate'],['delay','ritardo'],['luggage','bagagli']],examples:['Where is the check-in desk?','My flight is delayed.','Where is gate B12?'],dialogue:[['May I see your passport?','Here you are.'],['Where is gate B12?','Go straight and turn left.']],quiz:[['Where is the ___ desk?','check-in','check on','check up',0],['My flight has a ___.','luggage','delay','boarding',1]]},
 {id:7,level:'A2',cat:'travel',tag:'VIAGGIO • A2',title:'At the train station',goal:'Comprare un biglietto e chiedere informazioni.',text:'Chiedi biglietto, piattaforma, orario e ritardo.',vocab:[['single ticket','biglietto andata'],['return ticket','biglietto andata e ritorno'],['platform','binario'],['ticket office','biglietteria']],examples:['A single ticket to Rome, please.','Which platform is the train to Milan?','Is the train delayed?'],dialogue:[['Where would you like to go?','I would like a ticket to Rome.'],['Single or return?','Single, please.']],quiz:[['A ___ ticket to Rome, please.','single','return','double',0],['Which ___ is the train to Milan?','platform','ticket','station',0]]},
 {id:8,level:'A2',cat:'speaking',tag:'CONVERSAZIONE • A2',title:'Ordering food',goal:'Ordinare al ristorante con sicurezza.',text:'Chiedi menù, ordina e chiedi il conto.',vocab:[['menu','menù'],['order','ordinare'],['bill','conto'],['recommend','consigliare']],examples:['Could I see the menu, please?','I’ll have the pasta, please.','Could we have the bill, please?'],dialogue:[['Are you ready to order?','Yes, I’ll have the pasta.'],['Would you like anything to drink?','A water, please.']],quiz:[['Could I see the ___, please?','menu','bill','order',0],['Could we have the ___, please?','bill','menu','waiter',0]]},
-{id:9,level:'A2',cat:'grammar',tag:'GRAMMATICA • A2',title:'Future: going to',goal:'Parlare di piani e intenzioni.',text:'I am going to + verbo. Esempio: “I am going to travel tomorrow.”',vocab:[['tomorrow','domani'],['next week','la prossima settimana'],['plan','piano'],['travel','viaggiare']],examples:['I am going to study tonight.','We are going to travel next week.','She is going to start a new job.'],dialogue:[['What are you going to do tomorrow?','I am going to study English.'],['Are you going to travel?','Yes, I am going to visit Rome.']],quiz:[['I am going ___ tonight.','study','to study','studying',1],['We are going to ___ next week.','travel','travelling','travelled',0]]},
+{id:9,level:'A2',cat:'grammar',tag:'GRAMMATICA • A2',title:'Future: going to',goal:'Parlare di piani e intenzioni.',text:'I am going to + verbo.',vocab:[['tomorrow','domani'],['next week','la prossima settimana'],['plan','piano'],['travel','viaggiare']],examples:['I am going to study tonight.','We are going to travel next week.','She is going to start a new job.'],dialogue:[['What are you going to do tomorrow?','I am going to study English.'],['Are you going to travel?','Yes, I am going to visit Rome.']],quiz:[['I am going ___ tonight.','study','to study','studying',1],['We are going to ___ next week.','travel','travelling','travelled',0]]},
 {id:10,level:'B1',cat:'grammar',tag:'GRAMMATICA • B1',title:'Present perfect',goal:'Parlare di esperienze senza dire quando sono accadute.',text:'have/has + participio passato.',vocab:[['already','già'],['yet','ancora'],['ever','mai'],['never','mai']],examples:['I have been to London.','She has already finished.','Have you ever tried sushi?'],dialogue:[['Have you ever been to London?','Yes, I have been there twice.'],['Have you finished your homework?','Not yet.']],quiz:[['I ___ been to London.','am','have','was',1],['Have you ___ tried sushi?','ever','yet','already',0]]},
 {id:11,level:'B1',cat:'vocabulary',tag:'VOCABOLARIO • B1',title:'Work and business',goal:'Usare parole comuni del lavoro.',text:'Parole utili per riunioni, scadenze e progetti.',vocab:[['meeting','riunione'],['deadline','scadenza'],['schedule','programma'],['follow up','dare seguito'],['prioritize','dare priorità']],examples:['We have a meeting at ten.','The deadline is Friday.','Let’s prioritize the urgent tasks.'],dialogue:[['When is the deadline?','The deadline is Friday.'],['What should we do first?','We should prioritize the urgent tasks.']],quiz:[['We need to ___ the urgent tasks.','prioritize','priority','prioritized',0],['The ___ is Friday.','deadline','meeting','schedule',0]]},
 {id:12,level:'B1',cat:'speaking',tag:'CONVERSAZIONE • B1',title:'Job interview',goal:'Presentarti in un colloquio di lavoro.',text:'Parla della tua esperienza, dei punti di forza e del ruolo.',vocab:[['experience','esperienza'],['strength','punto di forza'],['achievement','risultato'],['role','ruolo']],examples:['I have three years of experience.','My main strength is problem-solving.','I am interested in this role because…'],dialogue:[['Tell me about your experience.','I have three years of experience in customer service.'],['What is your main strength?','My main strength is problem-solving.']],quiz:[['I have three years of ___.','experience','experiences','experiment',0],['My main ___ is problem-solving.','strength','strong','strongly',0]]},
-{id:13,level:'B1',cat:'grammar',tag:'GRAMMATICA • B1',title:'First conditional',goal:'Parlare di possibilità future.',text:'If + present simple, will + verbo. Esempio: “If it rains, I will stay at home.”',vocab:[['if','se'],['rain','piovere'],['stay','restare'],['decide','decidere']],examples:['If it rains, I will stay at home.','If I have time, I will call you.','If you study, you will improve.'],dialogue:[['What will you do if it rains?','If it rains, I will stay at home.'],['Will you come if you have time?','Yes, I will come if I have time.']],quiz:[['If it rains, I ___ at home.','stay','will stay','stayed',1],['If you study, you ___ improve.','will','would','did',0]]},
+{id:13,level:'B1',cat:'grammar',tag:'GRAMMATICA • B1',title:'First conditional',goal:'Parlare di possibilità future.',text:'If + present simple, will + verbo.',vocab:[['if','se'],['rain','piovere'],['stay','restare'],['decide','decidere']],examples:['If it rains, I will stay at home.','If I have time, I will call you.','If you study, you will improve.'],dialogue:[['What will you do if it rains?','If it rains, I will stay at home.'],['Will you come if you have time?','Yes, I will come if I have time.']],quiz:[['If it rains, I ___ at home.','stay','will stay','stayed',1],['If you study, you ___ improve.','will','would','did',0]]},
 {id:14,level:'B1',cat:'listening',tag:'ASCOLTO • B1',title:'Understanding announcements',goal:'Capire annunci semplici in aeroporto o stazione.',text:'Ascolta parole chiave: delayed, platform, departure, arrival, gate.',vocab:[['departure','partenza'],['arrival','arrivo'],['announcement','annuncio'],['platform','binario']],examples:['The departure is at 14:15.','The arrival is delayed.','Listen to the announcement.'],dialogue:[['What time is the departure?','The departure is at 14:15.'],['Is the arrival delayed?','Yes, it is delayed by ten minutes.']],quiz:[['The ___ is at 14:15.','departure','arrival','platform',0],['The train is on ___ 4.','gate','platform','delay',1]]},
 {id:15,level:'B1+',cat:'ielts',tag:'IELTS • B1+',title:'IELTS Speaking Part 1',goal:'Rispondere in modo naturale e aggiungere un dettaglio.',text:'Non rispondere con una sola parola: aggiungi un motivo o un esempio.',vocab:[['prefer','preferire'],['usually','di solito'],['enjoy','godersi'],['because','perché']],examples:['I usually study in the morning because it is quieter.','I enjoy watching films in English.','I prefer coffee to tea.'],dialogue:[['Do you prefer tea or coffee?','I prefer coffee because it helps me focus.'],['What do you enjoy doing in your free time?','I enjoy watching films in English.']],quiz:[['Which is best?','I live Milan.','I live in Milan, and it is busy.','Milan live I.',1],['I ___ watching films in English.','enjoy','enjoying','enjoyment',0]]},
-{id:16,level:'B2',cat:'grammar',tag:'GRAMMATICA • B2',title:'Second conditional',goal:'Parlare di situazioni ipotetiche.',text:'If + past simple, would + verbo. Esempio: “If I had more time, I would travel more.”',vocab:[['would','vorrei / farei'],['opportunity','opportunità'],['improve','migliorare'],['abroad','all’estero']],examples:['If I had more time, I would travel more.','If I lived abroad, I would practice English every day.','If I were you, I would apply.'],dialogue:[['What would you do with more free time?','If I had more free time, I would travel.'],['Would you live abroad?','Yes, I would live abroad if I had the opportunity.']],quiz:[['If I had more time, I ___ travel more.','will','would','did',1],['If I ___ you, I would apply.','am','was','were',2]]},
+{id:16,level:'B2',cat:'grammar',tag:'GRAMMATICA • B2',title:'Second conditional',goal:'Parlare di situazioni ipotetiche.',text:'If + past simple, would + verbo.',vocab:[['would','vorrei / farei'],['opportunity','opportunità'],['improve','migliorare'],['abroad','all’estero']],examples:['If I had more time, I would travel more.','If I lived abroad, I would practice English every day.','If I were you, I would apply.'],dialogue:[['What would you do with more free time?','If I had more free time, I would travel.'],['Would you live abroad?','Yes, I would live abroad if I had the opportunity.']],quiz:[['If I had more time, I ___ travel more.','will','would','did',1],['If I ___ you, I would apply.','am','was','were',2]]},
 {id:17,level:'B2',cat:'speaking',tag:'CONVERSAZIONE • B2',title:'Expressing opinions',goal:'Esprimere opinioni in modo chiaro e naturale.',text:'Usa I think, in my opinion, I agree, I disagree e dai una ragione.',vocab:[['opinion','opinione'],['agree','essere d’accordo'],['disagree','non essere d’accordo'],['argument','argomento']],examples:['In my opinion, learning English opens opportunities.','I agree because practice is essential.','I disagree because grammar is also important.'],dialogue:[['What is your opinion about online learning?','In my opinion, it is useful because it is flexible.'],['Do you agree?','I agree because it allows people to study anywhere.']],quiz:[['___ my opinion, English is useful.','On','In','At',1],['I ___ because practice is essential.','agree','agreement','agreeing',0]]},
 {id:18,level:'B2',cat:'vocabulary',tag:'VOCABOLARIO • B2',title:'Travel and culture',goal:'Parlare di viaggi, culture e esperienze.',text:'Parole utili per descrivere viaggi e differenze culturali.',vocab:[['culture','cultura'],['custom','usanza'],['experience','esperienza'],['memorable','memorabile'],['abroad','all’estero']],examples:['Travelling abroad is a memorable experience.','I enjoy learning about local customs.','Every culture has interesting traditions.'],dialogue:[['What was your most memorable trip?','My most memorable trip was to Japan.'],['What did you learn about the culture?','I learned that local customs can be very different.']],quiz:[['Travelling abroad is a ___ experience.','memorable','memory','remember',0],['I enjoy learning about local ___.','customs','custom','customer',0]]}
 ];
-function lessonState(){return JSON.parse(localStorage.getItem('neura-lesson-state')||'{"completed":{},"xp":0}')}
-function saveLessonState(x){localStorage.setItem('neura-lesson-state',JSON.stringify(x))}
-function renderLessons(){
- const box=document.getElementById('lessonList');
- const filter=localStorage.getItem('neura-lesson-filter')||'all';
- const list=lessons.filter(l=>filter==='all'||l.cat===filter||l.level===filter);
- box.innerHTML=`<div class="controls" style="margin-bottom:8px">
-  <button class="ghost" data-filter="all">Tutte</button>
-  <button class="ghost" data-filter="A1">A1</button>
-  <button class="ghost" data-filter="A2">A2</button>
-  <button class="ghost" data-filter="B1">B1</button>
-  <button class="ghost" data-filter="B2">B2</button>
-  <button class="ghost" data-filter="grammar">Grammatica</button>
-  <button class="ghost" data-filter="travel">Viaggio</button>
-  <button class="ghost" data-filter="speaking">Conversazione</button>
-  <button class="ghost" data-filter="vocabulary">Vocabolario</button>
-  <button class="ghost" data-filter="listening">Ascolto</button>
-  <button class="ghost" data-filter="ielts">IELTS</button>
- </div>`+list.map(l=>{
-  const done=lessonState().completed[l.id];
-  return `<div class="lesson" data-lesson="${l.id}" role="button" tabindex="0"><span class="tag">${l.tag}${done?' • ✅':'')}</span><h3>${l.title}</h3><p>${l.goal}</p></div>`
- }).join('');
- box.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{localStorage.setItem('neura-lesson-filter',b.dataset.filter);renderLessons()}));
+
+const $=function(id){return document.getElementById(id)};
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.warn(e)}}
+function speak(text){if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}
+
+let lessonState=load('neura-lesson-state',{completed:{},xp:0});
+let words=load('neura-vocab',[]);
+let lessonFocus='';
+let history=[];
+let currentLesson=1;
+
+function go(id){const el=$(id);if(!el)return;document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));window.scrollTo(0,0)}
+
+function addMsg(cls,text){const chat=$('chat');const d=document.createElement('div');d.className='msg '+cls;if(cls==='feedback')d.innerHTML=text;else d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+
+function getStats(){return load('neura-stats',{})}
+function bump(k){const s=getStats();s[k]=(s[k]||0)+1;save('neura-stats',s);renderProgress()}
+function renderProgress(){
+ const done=Object.keys(lessonState.completed||{}).length;
+ const xp=lessonState.xp||0;
+ const level=Math.max(1,Math.floor(xp/50)+1);
+ $('progressSummary').innerHTML='<div class="metric"><b>'+done+'/'+lessons.length+'</b><span>lezioni</span></div><div class="metric"><b>'+xp+'</b><span>XP</span></div><div class="metric"><b>Livello '+level+'</b><span>NEURA</span></div>';
+ $('progressMetrics').innerHTML=$('progressSummary').innerHTML;
+ const next=lessons.find(l=>!lessonState.completed[l.id]);
+ $('dailyPlan').innerHTML=next?'1. <b>Lezione:</b> '+esc(next.title)+'<br>2. <b>Ripasso:</b> vocabolario in scadenza<br>3. <b>Conversazione:</b> pratica con NEURA':'Hai completato tutte le lezioni disponibili. Continua con il tutor e il ripasso.';
+ const s=getStats();
+ const items=[['🔥','Prima lezione',done>=1],['📚','5 lezioni',done>=5],['🎯','10 lezioni',done>=10],['🗣️','20 ripassi',(s.reviews||0)>=20],['💬','10 messaggi',(s.messages||0)>=10]];
+ $('badges').innerHTML=items.map(x=>'<div class="badge-card '+(x[2]?'':'locked')+'"><div>⭐</div><b>'+x[1]+'</b><span>'+(x[2]?'Sbloccato':'Da ottenere')+'</span></div>').join('');
 }
-document.getElementById('lessonList').addEventListener('click',e=>{const c=e.target.closest('[data-lesson]');if(c)openLesson(+c.dataset.lesson)});
-document.getElementById('lessonList').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const c=e.target.closest('[data-lesson]');if(c){e.preventDefault();openLesson(+c.dataset.lesson)}}});
+
+function renderFilters(){
+ const filters=[['all','Tutte'],['A1','A1'],['A2','A2'],['B1','B1'],['B2','B2'],['grammar','Grammatica'],['travel','Viaggio'],['speaking','Conversazione'],['vocabulary','Vocabolario'],['listening','Ascolto'],['ielts','IELTS']];
+ $('lessonFilters').innerHTML=filters.map(f=>'<button class="ghost" data-filter="'+f[0]+'">'+f[1]+'</button>').join('');
+}
+function renderLessons(){
+ const filter=localStorage.getItem('neura-lesson-filter')||'all';
+ const list=lessons.filter(l=>filter==='all'||l.level===filter||l.cat===filter);
+ $('lessonList').innerHTML=list.map(l=>{
+  const done=lessonState.completed[l.id]?' • ✅':'';
+  return '<div class="lesson" data-lesson="'+l.id+'" role="button" tabindex="0"><span class="tag">'+esc(l.tag)+done+'</span><h3>'+esc(l.title)+'</h3><p>'+esc(l.goal)+'</p></div>'
+ }).join('');
+}
 function openLesson(id){
  const l=lessons.find(x=>x.id===id);if(!l)return;
- const done=lessonState().completed[id];
- document.getElementById('lessonViewer').innerHTML=`
-  <span class="tag">${l.tag}</span><h3>${l.title}</h3>
-  <p class="goal"><b>Obiettivo:</b> ${l.goal}</p>
-  <p class="goal">${l.text}</p>
-  <p class="goal"><b>Esempi:</b><br>${l.examples.map(x=>`• ${x} <button class="ghost" onclick="speakExample('${x.replace(/'/g,"\\'")}')">🔊</button>`).join('<br>')}</p>
-  <p class="goal"><b>Dialogo guidato:</b></p>
-  <div class="goal">${l.dialogue.map((d,i)=>`<b>NEURA:</b> ${d[0]}<br><b>Tu:</b> ${d[1]}`).join('<br><br>')}</div>
-  <p class="goal"><b>Vocabolario:</b> ${l.vocab.map(v=>`<button class="ghost" data-action="practice-vocab" data-word="${v[0]}">${v[0]}</button>`).join(' ')}</p>
-  <div class="controls">
-   <button onclick="startLessonQuiz(${l.id})">Quiz</button>
-   <button class="ghost" onclick="practiceLesson(${l.id})">Pratica con NEURA</button>
-   <button class="ghost" onclick="listenLesson(${l.id})">Ascolta la lezione</button>
-   <button class="ghost" onclick="completeLesson(${l.id})">${done?'Lezione completata ✓':'Segna come completata'}</button>
-  </div>
-  <div id="lessonQuiz"></div>`;
+ currentLesson=id;
+ const done=lessonState.completed[id];
+ let examples='';l.examples.forEach(x=>{examples+='<div>• '+esc(x)+' <button class="ghost" data-speak="'+esc(x)+'">🔊</button></div>'});
+ let dialogue='';l.dialogue.forEach(d=>{dialogue+='<div><b>NEURA:</b> '+esc(d[0])+'<br><b>Tu:</b> '+esc(d[1])+'</div><br>'});
+ let vocab='';l.vocab.forEach(v=>{vocab+='<button class="ghost" data-vocab="'+esc(v[0])+'" data-meaning="'+esc(v[1])+'">'+esc(v[0])+'</button> '});
+ $('lessonViewer').innerHTML='<span class="tag">'+esc(l.tag)+'</span><h3>'+esc(l.title)+'</h3><p class="goal"><b>Obiettivo:</b> '+esc(l.goal)+'</p><p class="goal">'+esc(l.text)+'</p><p class="goal"><b>Esempi:</b></p><div class="goal">'+examples+'</div><p class="goal"><b>Dialogo guidato:</b></p><div class="goal">'+dialogue+'</div><p class="goal"><b>Vocabolario:</b></p><div class="controls">'+vocab+'</div><div class="controls"><button data-quiz="'+l.id+'">Quiz</button><button class="ghost" data-practice="'+l.id+'">Pratica con NEURA</button><button class="ghost" data-listen="'+l.id+'">🔊 Ascolta</button><button class="ghost" data-complete="'+l.id+'">'+(done?'Completata ✓':'Segna completata')+'</button></div><div id="lessonQuiz"></div>';
 }
-function speakExample(text){
- if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}
-}
-function listenLesson(id){
+function startQuiz(id){
  const l=lessons.find(x=>x.id===id);if(!l)return;
- const text=`${l.title}. ${l.text} Examples. ${l.examples.join('. ')}`;
- speakExample(text);
-}
-function startLessonQuiz(id){
- const l=lessons.find(x=>x.id===id);const q=document.getElementById('lessonQuiz');
  let correct=0;
- q.innerHTML=l.quiz.map((x,i)=>`<div class="opt" data-i="${i}" data-ok="${x[4]}">${x[0]}<br><small>${x[1]} • ${x[2]} • ${x[3]}</small></div>`).join('');
- q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
-  const i=+o.dataset.i;
-  if(+o.dataset.ok===i){o.classList.add('right');correct++;add('score','✅ Corretto!')}
-  else{o.classList.add('wrong');add('feedback','❌ Riprova: rileggi gli esempi.')}
-  if(correct===l.quiz.length)completeLesson(id,true);
- }));
+ $('lessonQuiz').innerHTML=l.quiz.map((q,i)=>{
+  return '<div class="opt" data-quiz-index="'+i+'" data-ok="'+q[4]+'">'+esc(q[0])+'<br><small>'+esc(q[1])+' • '+esc(q[2])+' • '+esc(q[3])+'</small></div>'
+ }).join('');
 }
-function completeLesson(id,fromQuiz=false){
- const st=lessonState();
- if(!st.completed[id]){st.completed[id]=Date.now();st.xp=(st.xp||0)+10;saveLessonState(st);bump('lessons');renderProgress();add('score','🎉 Lezione completata! +10 XP')}
- else if(!fromQuiz)add('system','Hai già completato questa lezione.');
- renderLessons();openLesson(id);
+function completeLesson(id){
+ if(!lessonState.completed[id]){lessonState.completed[id]=Date.now();lessonState.xp=(lessonState.xp||0)+10;save('neura-lesson-state',lessonState);bump('lessons');addMsg('feedback','🎉 Lezione completata! +10 XP')}
+ renderLessons();openLesson(id);renderProgress();
 }
 function practiceLesson(id){
  const l=lessons.find(x=>x.id===id);if(!l)return;
- l.vocab.forEach(v=>addVocabIfNew(v[0],v[1]));
- lessonFocus=l.title+' — '+l.goal+' — '+l.text;
+ l.vocab.forEach(v=>addVocab(v[0],v[1]));
+ lessonFocus=l.title+' — '+l.goal;
  go('tutor');history=[];
- const p=`Let’s practice: ${l.title}. ${l.dialogue[0][0]} Respond in English, then we will continue.`;
- add('ai',p);speak(p);history.push({role:'assistant',content:p});
+ const msg='Let’s practice: '+l.title+'. '+l.dialogue[0][0]+' Respond in English, then we will continue.';
+ addMsg('ai',msg);speak(msg);history.push({role:'assistant',content:msg});
 }
-function addVocabIfNew(en,it){
- if(!words.some(w=>w.en.toLowerCase()===en.toLowerCase())){words.push({en,it,due:Date.now()+86400000,box:1});localStorage.setItem('neura-vocab',JSON.stringify(words));renderVocab()}
+function listenLesson(id){
+ const l=lessons.find(x=>x.id===id);if(!l)return;
+ speak(l.title+'. '+l.text+' Examples. '+l.examples.join('. '));
 }
-
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(a==='practice-pronunciation'){lessonFocus='Pronuncia: '+b.dataset.words;go('tutor')}if(a==='practice-vocab'){lessonFocus='Vocabolario: '+b.dataset.word;go('tutor')}});
-renderLessons();renderProgress();
-let words=JSON.parse(localStorage.getItem('neura-vocab')||'[]');
-function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderVocab(){document.getElementById('vocab').innerHTML=words.length?words.map(w=>`<div class="word"><b>${escapeHtml(w.en)}</b><span>${escapeHtml(w.it)}</span></div>`).join(''):'<div class="word"><b>commute</b><span>andare al lavoro</span></div>'}
-function addWord(){const en=prompt('Parola o espressione inglese:');if(!en)return;const it=prompt('Traduzione italiana:');if(!it)return;words.push({en:en.trim(),it:it.trim(),due:Date.now()+86400000,box:1});localStorage.setItem('neura-vocab',JSON.stringify(words));renderVocab();bump('words');add('system','<button class="ghost" data-action="practice-vocab" data-word="'+en.trim()+'">Pratica questa parola nel tutor</button>')
+function addVocab(en,it){
+ if(words.some(w=>w.en.toLowerCase()===en.toLowerCase()))return;
+ words.push({en:en,it:it,due:Date.now()+86400000,box:1});
+ save('neura-vocab',words);renderVocab();
+}
+function renderVocab(){
+ $('vocab').innerHTML=words.length?words.map(w=>'<div class="word"><b>'+esc(w.en)+'</b><span>'+esc(w.it)+'</span></div>').join(''):'<div class="word"><b>Nessuna parola</b><span>Apri una lezione</span></div>';
 }
 function reviewWords(){
- if(!words.length){document.getElementById('reviewArea').textContent='Non hai ancora parole salvate. Apri una lezione e premi “Pratica con NEURA”.';
- return}
+ if(!words.length){$('reviewArea').textContent='Non hai parole da ripassare. Apri una lezione e premi “Pratica con NEURA”.';return}
  const now=Date.now();
  const due=words.filter(w=>!w.due||w.due<=now);
  const pool=due.length?due:words;
  const w=pool[Math.floor(Math.random()*pool.length)];
- const safe=w.en.replace(/'/g,"\\'");
- document.getElementById('reviewArea').innerHTML=`<b>${escapeHtml(w.en)}</b><br>${escapeHtml(w.it)}<br>
-  <button onclick="reviewGood('${safe}')">La conosco</button>
-  <button class="ghost" onclick="reviewAgain('${safe}')">Ripeti più tardi</button>
-  <button class="ghost" onclick="practiceVocab('${safe}')">Pratica nel tutor</button>
-  <button class="ghost" onclick="speakExample('${safe}')">🔊</button>`;
+ const safe=esc(w.en).replace(/'/g,'&#39;');
+ $('reviewArea').innerHTML='<b>'+esc(w.en)+'</b><br>'+esc(w.it)+'<br><div class="controls"><button data-review-good="'+safe+'">La conosco</button><button class="ghost" data-review-again="'+safe+'">Ripeti</button><button class="ghost" data-review-practice="'+safe+'">Pratica</button><button class="ghost" data-speak="'+safe+'">🔊</button></div>';
 }
-function findWord(en){return words.find(w=>w.en===en)}
-function reviewGood(en){const w=findWord(en);if(w){w.box=Math.min(5,(w.box||1)+1);w.due=Date.now()+[1,3,7,14,30][w.box-1]*86400000;localStorage.setItem('neura-vocab',JSON.stringify(words));bump('reviews')}document.getElementById('reviewArea').textContent='Ottimo: ripasseremo questa parola più tardi.'}
-function reviewAgain(en){const w=findWord(en);if(w){w.box=1;w.due=Date.now()+86400000;localStorage.setItem('neura-vocab',JSON.stringify(words))}document.getElementById('reviewArea').textContent='Va bene: la ripasseremo domani.'}
-function practiceVocab(en){lessonFocus='Vocabolario: '+en;go('tutor');history=[];const p=`Let’s practice the expression “${en}”. Use it in a simple sentence about your life.`;add('ai',p);speak(p);history.push({role:'assistant',content:p})}
-function markKnown(){document.getElementById('reviewArea').textContent='Ottimo, parola acquisita. Continua con il ripasso.'}
-renderVocab();
-const drills=[['think','three','thought','through'],['travel','restaurant','comfortable','arrive']];
-function newDrill(){const d=drills[Math.floor(Math.random()*drills.length)];document.getElementById('drillArea').innerHTML=d.map(w=>`<div class="word"><b>${w}</b><span>Ascolta • ripeti</span></div>`).join('');document.getElementById('drillResult').textContent='Nuovo esercizio di pronuncia pronto. Ascolta, ripeti e confronta la tua voce.'}
-function recordDrill(){
-const out=document.getElementById('drillResult');
-const targets=[...document.querySelectorAll('#drillArea .word b')].map(x=>x.textContent.trim().toLowerCase());
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR){out.textContent='Il riconoscimento vocale non è disponibile in questo browser. Prova con Chrome.';return}
-const rec=new SR();rec.lang='en-US';rec.maxAlternatives=3;out.textContent='Ascolto… pronuncia le parole mostrate.';
-rec.onresult=e=>{const said=[...e.results[0]].map(x=>x.transcript.toLowerCase()).join(' ');const ws=said.replace(/[^a-z ]/g,'').split(/\s+/);const hit=targets.filter(t=>ws.includes(t));const score=Math.round(100*hit.length/targets.length);out.innerHTML='<b>Hai detto:</b> '+escapeHtml(said)+'<br><b>Parole riconosciute:</b> '+hit.length+'/'+targets.length+' ('+score+'%).<br>'+(hit.length===targets.length?'Ottimo lavoro!':'Riprova più lentamente: mancano '+escapeHtml(targets.filter(t=>!hit.includes(t)).join(', '))+'.');bump('drills');add('system','<button class="ghost" data-action="practice-pronunciation" data-words="'+targets.join(', ')+'">Usa queste parole nel tutor</button>')};
-rec.onerror=e=>{out.textContent='Non sono riuscita ad ascoltarti ('+e.error+').'};
-rec.start()}
-newDrill();
-document.getElementById('save').addEventListener('click',()=>{localStorage.setItem('neura-backend',backendEl.value);localStorage.setItem('neura-voice',voiceEl.value);localStorage.setItem('neura-lang',langEl.value);localStorage.setItem('neura-apikey',keyEl.value.trim());statusEl.innerHTML='<b>Preferenze salvate.</b>'});
-document.getElementById('reminder').addEventListener('click',()=>{if('Notification' in window){Notification.requestPermission().then(p=>{if(p==='granted')new Notification('NEURA',{body:'È ora di praticare inglese per 10 minuti.'})})}});
-document.getElementById('export').addEventListener('click',()=>{const data={stats:getStats(),errors:JSON.parse(localStorage.getItem('neura-errors')||'{}'),vocab:words,streak:JSON.parse(localStorage.getItem('neura-streak')||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='neura-progress.json';a.click()});
-document.getElementById('reset').addEventListener('click',()=>{if(confirm('Vuoi cancellare tutti i progressi, gli errori e le parole salvate?')){localStorage.removeItem('neura-stats');localStorage.removeItem('neura-errors');localStorage.removeItem('neura-vocab');localStorage.removeItem('neura-streak');words=[];renderStats();renderBadges();renderErrors();renderVocab();updateStreak()}});
-function updatePath(){const s=getStats();const lvl=(s.sessions||0)>=30?'B1 → B2':(s.sessions||0)>=10?'A2 → B1':'A2 → B1';document.getElementById('path').textContent=lvl}
-updatePath();
-function renderWeekly(){const s=getStats();const e=JSON.parse(localStorage.getItem('neura-errors')||'{}');const top=Object.entries(e).sort((a,b)=>b[1]-a[1]).slice(0,3);document.getElementById('wSessions').textContent=s.sessions||0;document.getElementById('wDrills').textContent=s.drills||0;document.getElementById('wWords').textContent=s.words||0;document.getElementById('wErrors').textContent=top.length?top.map(x=>x[0]).join(', '):'Nessuno'}
-renderWeekly();
-let installPrompt=null;const installBtn=document.getElementById('installBtn');
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
-installBtn.addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return}const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent);alert(iOS?'Su iPhone: in Safari, tocca Condividi e scegli “Aggiungi a Home”.':'Per installare: apri il menu del browser e scegli “Installa app”.')});
-const sb=localStorage.getItem('neura-backend');if(sb)backendEl.value=sb;const sv=localStorage.getItem('neura-voice');if(sv)voiceEl.value=sv;const sl=localStorage.getItem('neura-lang');if(sl)langEl.value=sl;const sk=localStorage.getItem('neura-apikey');if(sk)keyEl.value=sk;
-renderStats();renderBadges();renderErrors();updateStreak();add('ai',openers[scenario]);speak(openers[scenario]);history.push({role:'assistant',content:openers[scenario]});
+function reviewGood(en){const w=words.find(x=>x.en===en);if(w){w.box=Math.min(5,(w.box||1)+1);w.due=Date.now()+[1,3,7,14,30][w.box-1]*86400000;save('neura-vocab',words);bump('reviews')}$('reviewArea').textContent='Ottimo: la ripasseremo più tardi.'}
+function reviewAgain(en){const w=words.find(x=>x.en===en);if(w){w.box=1;w.due=Date.now()+86400000;save('neura-vocab',words)}$('reviewArea').textContent='Va bene: la ripasseremo domani.'}
+function practiceVocab(en){lessonFocus='Vocabulary: '+en;go('tutor');history=[];const msg='Let’s practice the expression “'+en+'”. Use it in a simple sentence about your life.';addMsg('ai',msg);speak(msg);history.push({role:'assistant',content:msg})}
+
+const drills=[['think','three','thought','through'],['travel','restaurant','comfortable','arrive'],['world','work','word','worth']];
+let drill=drills[0];
+function newDrill(){drill=drills[Math.floor(Math.random()*drills.length)];$('drillArea').innerHTML='<b>Ascolta e ripeti:</b><br>'+drill.join(' • ');$('drillResult').textContent='Premi “Ascolta”, ripeti le parole e poi praticale nel tutor.'}
+function listenDrill(){speak(drill.join('. '))}
+
+function buildSystem(){
+ const scenario=$('scenario').value;
+ const level=$('level').value;
+ const l=lessons.find(x=>x.id===currentLesson);
+ return ['You are NEURA, a friendly English tutor for Italian speakers.',
+ 'Student CEFR level: '+level+'. Scenario: '+scenario+'.',
+ l?'Current lesson focus: '+l.title+'. Target language: '+l.text+'.':'',
+ 'Correct mistakes gently, explain briefly in Italian, then continue the conversation in simple English.',
+ 'Always end with one short question. Maximum 90 words.'].filter(Boolean).join('\n');
+}
+async function sendMessage(){
+ const text=$('text').value.trim();if(!text)return;
+ $('tutorError').textContent='';
+ addMsg('user',text);$('text').value='';bump('messages');
+ history.push({role:'user',content:text});
+ try{
+  const r=await fetch(($('backend').value.trim()||'/api/tutor'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,level:$('level').value,scenario:$('scenario').value,history:history.slice(-10),focus:lessonFocus})});
+  const data=await r.json();
+  if(!r.ok||!data.reply)throw new Error(data.error||('Errore HTTP '+r.status));
+  addMsg('ai',data.reply);speak(data.reply);history.push({role:'assistant',content:data.reply});
+ }catch(e){
+  const fallback='I can’t reach the AI server right now. Let’s practice anyway: '+text;
+  addMsg('feedback','⚠️ '+e.message+'\n\nModalità offline: rispondi con una frase inglese semplice.');
+  addMsg('ai',fallback);speak(fallback);history.push({role:'assistant',content:fallback});
+ }
+}
+
+let installEvent=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('installBtn').style.display='inline-block'});
+document.addEventListener('click',function(e){
+ const goBtn=e.target.closest('[data-go]');
+ if(goBtn){go(goBtn.dataset.go);return}
+ const lesson=e.target.closest('[data-lesson]');
+ if(lesson){openLesson(+lesson.dataset.lesson);return}
+ const filter=e.target.closest('[data-filter]');
+ if(filter){localStorage.setItem('neura-lesson-filter',filter.dataset.filter);renderLessons();return}
+ const speakBtn=e.target.closest('[data-speak]');
+ if(speakBtn){speak(speakBtn.dataset.speak);return}
+ const vocabBtn=e.target.closest('[data-vocab]');
+ if(vocabBtn){addVocab(vocabBtn.dataset.vocab,vocabBtn.dataset.meaning);practiceVocab(vocabBtn.dataset.vocab);return}
+ const quizBtn=e.target.closest('[data-quiz]');
+ if(quizBtn){startQuiz(+quizBtn.dataset.quiz);return}
+ const practiceBtn=e.target.closest('[data-practice]');
+ if(practiceBtn){practiceLesson(+practiceBtn.dataset.practice);return}
+ const listenBtn=e.target.closest('[data-listen]');
+ if(listenBtn){listenLesson(+listenBtn.dataset.listen);return}
+ const completeBtn=e.target.closest('[data-complete]');
+ if(completeBtn){completeLesson(+completeBtn.dataset.complete);return}
+ const goodBtn=e.target.closest('[data-review-good]');
+ if(goodBtn){reviewGood(goodBtn.dataset.reviewGood);return}
+ const againBtn=e.target.closest('[data-review-again]');
+ if(againBtn){reviewAgain(againBtn.dataset.reviewAgain);return}
+ const practiceVocabBtn=e.target.closest('[data-review-practice]');
+ if(practiceVocabBtn){practiceVocab(practiceVocabBtn.dataset.reviewPractice);return}
+ const opt=e.target.closest('.opt');
+ if(opt){const ok=+opt.dataset.ok;const chosen=+opt.dataset.quizIndex;if(ok===chosen){opt.classList.add('right');addMsg('feedback','✅ Corretto!')}else{opt.classList.add('wrong');addMsg('feedback','❌ Riprova.')}return}
+});
+document.addEventListener('keydown',function(e){
+ if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-lesson]')){e.preventDefault();openLesson(+e.target.closest('[data-lesson]').dataset.lesson)}
+ if(e.key==='Enter'&&e.target.id==='text'){sendMessage()}
+});
+$('sendBtn').addEventListener('click',sendMessage);
+$('speakBtn').addEventListener('click',function(){const last=[...document.querySelectorAll('.msg.ai')].pop();if(last)speak(last.textContent)});
+$('addWordBtn').addEventListener('click',function(){const en=prompt('Parola inglese:');if(!en)return;const it=prompt('Traduzione italiana:');if(!it)return;addVocab(en.trim(),it.trim());bump('words')});
+$('reviewBtn').addEventListener('click',reviewWords);
+$('newDrillBtn').addEventListener('click',newDrill);
+$('listenDrillBtn').addEventListener('click',listenDrill);
+$('saveSettingsBtn').addEventListener('click',function(){save('neura-settings',{backend:$('backend').value,level:$('level').value});$('settingsMsg').textContent='Preferenze salvate.'});
+$('installBtn').addEventListener('click',async function(){if(!installEvent){$('installBtn').textContent='Installa dal menu del browser';return}installEvent.prompt();await installEvent.userChoice;installEvent=null});
+renderFilters();renderLessons();renderVocab();newDrill();renderProgress();
 </script>
 </body>
 </html>

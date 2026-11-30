@@ -1,5 +1,5 @@
 {
-  "name": "NEURA — Free AI English Tutor",
+  "name": "NEURA \u2014 English Learning Tutor",
   "short_name": "NEURA",
   "start_url": "./index.html",
   "display": "standalone",
@@ -18,5 +18,5 @@
       "type": "image/png"
     }
   ],
-  "version": "3.1.0"
+  "version": "4.0.0"
 }

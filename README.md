@@ -1,21 +1,25 @@
-# NEURA v4.1 — più basi A0/A1
+# NEURA v4.4 — Tutor AI di inglese
 
-Il percorso **Da zero** ora include:
-- Alfabeto e suoni
-- Saluti e presentazioni
-- Numeri da 1 a 20
-- Pronomi
-- Verbo essere
-- Articoli a/an
-- Plurali semplici
-- Domande semplici
-- To be
-- Past simple
+NEURA è una PWA mobile-first per studenti italiani di inglese (A0/A1–C1).
 
-Ogni lezione ha drill, quiz, pratica e ripasso.
+## Novità v4.4
+- Tutor server-side con risposta JSON strutturata anche nella precedente modalità diretta: la chiave OpenRouter non viene più richiesta né salvata nel browser.
+- Spiegazione obbligatoria nella lingua selezionata; dialogo del tutor separato da correzione e spiegazione.
+- Feedback per esercizi fuori consegna tramite `onTask` e campo `exercise`.
+- Punteggi di grammatica, vocabolario e scorrevolezza alimentati dai valori restituiti dal backend; la pronuncia è valutata soltanto nei drill Voice.
+- URL Render configurabile e controllo `/api/health` all'avvio e nella Diagnostica.
+- Esportazione e importazione JSON dei progressi.
+- Cache PWA aggiornata a `neura-v4.4`; nomi e versione del pacchetto uniformati.
+- Utility condivise e test automatici di clamp e parsing JSON.
 
-## v4.2 — Spiegazioni davvero in italiano
-In Preferenze scegli Italiano. Il tutor usa un campo separato per la spiegazione; il frontend la mostra in chat. Aggiorna anche server.js su Render.
+## Avvio locale
+1. `npm install`
+2. Copia `.env.example` in `.env` e imposta `OPENROUTER_API_KEY`.
+3. Imposta `ALLOWED_ORIGIN` sull'origine frontend esatta.
+4. `npm start`
 
-## v4.3 — Copia spiegazione
-Ogni spiegazione ha un pulsante “Copia spiegazione”. In Preferenze c’è anche “Copia diagnosi”.
+## Test
+Esegui `npm test`.
+
+## Deploy
+Consulta `DEPLOY.md`. Il backend deve essere pubblicato su Render e il suo URL completo va inserito in Preferenze, ad esempio `https://nome-servizio.onrender.com/api/tutor`.

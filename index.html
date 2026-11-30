@@ -112,7 +112,7 @@ footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;lett
 </section>
 <section class="screen" id="lessons">
 <div class="grid2">
-<div><div class="card"><h2>Libreria lezioni</h2><div class="controls"><button onclick="filterLessons('all')">Tutte</button><button class="ghost" onclick="filterLessons('grammar')">Grammatica</button><button class="ghost" onclick="filterLessons('travel')">Viaggi</button><button class="ghost" onclick="filterLessons('work')">Lavoro</button><button class="ghost" onclick="filterLessons('exams')">Esami</button><button class="ghost" onclick="filterLessons('ielts')">IELTS</button><button class="ghost" onclick="filterLessons('cambridge')">Cambridge</button><button class="ghost" onclick="filterLessons('toefl')">TOEFL</button></div><div id="lessonList"></div></div><div class="card"><h2>Lezione aperta</h2><div id="lessonViewer"><div class="goal">Scegli una lezione.</div></div></div></div>
+<div><div class="card"><h2>Libreria lezioni</h2><div class="controls"><button onclick="filterLessons('all')">Tutte</button><button class="ghost" onclick="filterLessons('grammar')">Grammatica</button><button class="ghost" onclick="filterLessons('travel')">Viaggi</button><button class="ghost" onclick="filterLessons('work')">Lavoro</button><button class="ghost" onclick="filterLessons('exams')">Esami</button><button class="ghost" onclick="filterLessons('ielts')">IELTS</button><button class="ghost" onclick="filterLessons('cambridge')">Cambridge</button><button class="ghost" onclick="filterLessons('toefl')">TOEFL</button></div><div id="curriculum"></div><div id="lessonList"></div></div><div class="card"><h2>Lezione aperta</h2><div id="lessonViewer"><div class="goal">Scegli una lezione.</div></div></div></div>
 <aside><div class="card"><h2>Il tuo vocabolario</h2><div class="vocab" id="vocab"></div><div class="controls"><button onclick="addWord()">Aggiungi</button><button class="ghost" onclick="reviewWords()">Ripasso</button></div><div id="reviewArea" class="goal" style="margin-top:8px"></div></div></aside>
 </div>
 </section>
@@ -133,7 +133,7 @@ footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;lett
 <div id="diag" class="goal" style="margin-bottom:8px">Premi “Diagnostica” per controllare JavaScript, microfono, riconoscimento vocale e backend.</div><div class="controls"><button id="save">Salva preferenze</button><button class="ghost" id="reminder">Promemoria</button><button class="ghost" id="diagBtn">Diagnostica</button><button class="ghost" id="export">Esporta</button><button class="ghost" id="reset">Azzera</button></div>
 </div>
 </section>
-<footer>NEURA v3.8 • GRATUITA • OFFLINE READY</footer>
+<footer>NEURA v3.9 • GRATUITA • OFFLINE READY</footer>
 </div>
 <nav class="tabbar">
 <button class="active" data-screen="home"><div>🏠</div>Home</button>
@@ -189,9 +189,9 @@ async function askServer(payload){
   const r=await fetch(backendEl.value.trim()||'/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const raw=await r.text();let d=null;try{d=JSON.parse(raw)}catch(_){}
   if(!d||!r.ok||!d.reply){const e=new Error(d&&d.error?d.error:'Server AI non raggiungibile.');e.code=d&&d.code||'SERVER_UNREACHABLE';throw e}
-  const feedback=Array.isArray(d.errors)?d.errors.map(e=>e?.explanation).filter(t=>typeof t==='string').join(' \n'):'';
-  if(feedback)add('feedback',feedback);
-  if(typeof d.corrected==='string'&&d.corrected.trim()&&d.corrected.trim()!==payload.message.trim())add('feedback',d.corrected);
+  const items=Array.isArray(d.errors)?d.errors.filter(e=>e&&typeof e.explanation==='string'&&e.explanation.trim()):[];
+  if(items.length)add('feedback','📚 '+items.map(e=>'<b>'+escapeHtml(e.label||'Spiegazione')+'</b><br>'+escapeHtml(e.explanation)).join('<br><br>'));
+  if(typeof d.corrected==='string'&&d.corrected.trim()&&d.corrected.trim().toLowerCase()!==payload.message.trim().toLowerCase())add('feedback','✅ '+escapeHtml(d.corrected));
   return d.reply;
 }
 async function askDirect(userText,f){
@@ -247,6 +247,7 @@ document.querySelectorAll('.scenario').forEach(x=>x.addEventListener('click',()=
 document.querySelectorAll('[data-level]').forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll('[data-level]').forEach(y=>y.classList.remove('active'));x.classList.add('active');level=x.dataset.level;add('ai','Level set to '+level+'.');speak('Level set to '+level+'.')}));
 function quickLocation(n){go('tutor');const el=document.querySelector('.scenario[data-scenario="'+n+'"]');if(el)el.click()}
 const lessons=[
+ {id:0,path:'grammar',tag:'BASE • A1',title:'Alfabeto e saluti',text:'Impara l’alfabeto, i saluti e come presentarti.',examples:['Hello, my name is Anna.','Nice to meet you.','How are you?'],vocab:['hello','name','nice','meet'],drill:['hello','name','nice','meet'],quiz:[['How ___ you?','are','is','am',0],['Nice to ___ you.','meet','met','meeting',0]]},
  {id:1,path:'grammar',tag:'GRAMMATICA • A2',title:'To be',text:'I am, you are, he/she/it is. Esempio: “I am a student.”',examples:['I am a student.','You are my friend.','She is at home.'],vocab:['student','friend','home'],drill:['student','friend','home'],quiz:[['I ___ a student.','am','is','are',0],['They ___ happy.','is','are','am',1]]},
  {id:2,path:'grammar',tag:'GRAMMATICA • A2',title:'Past simple',text:'Per azioni concluse nel passato. Esempio: “I went to London yesterday.”',examples:['I went to London yesterday.','She watched a film.','We had dinner.'],vocab:['yesterday','watch','dinner'],drill:['yesterday','watch','dinner'],quiz:[['Yesterday I ___ to London.','go','went','gone',1],['She ___ a film last night.','watch','watched','watches',1]]},
  {id:3,path:'grammar',tag:'GRAMMATICA • A2',title:'Present continuous',text:'Per azioni in corso. Esempio: “I am studying English.”',examples:['I am studying English.','She is cooking dinner.','We are waiting for the bus.'],vocab:['studying','cooking','waiting'],drill:['studying','cooking','waiting'],quiz:[['I am ___ English.','study','studying','studied',1],['They are ___ for the bus.','wait','waiting','waited',1]]},
@@ -268,7 +269,22 @@ const lessons=[
  {id:19,path:'exams',tag:'IELTS • B1+',title:'IELTS Part 1',text:'Rispondi in modo chiaro e aggiungi un dettaglio.',examples:['I live in Milan, and it is busy.','I work as a teacher.','I enjoy reading books.'],vocab:['live','work','enjoy'],drill:['live','work','enjoy'],quiz:[['Which is best?','I live Milan.','I live in Milan, and it is busy.','Milan live I.',1],['I enjoy ___ books.','read','reading','to read',1]]},
  {id:20,path:'exams',tag:'IELTS • B2+',title:'IELTS Part 2',text:'Descrivi un’esperienza con dettagli e opinioni.',examples:['I would like to talk about a trip I took last year.','It was memorable because…','I learned that…'],vocab:['memorable','learned','experience'],drill:['memorable','learned','experience'],quiz:[['I would like to talk about a ___ I took.','trip','trips','tripped',0],['It was ___ because…','memorable','memorably','memory',0]]}
 ];
-let lessonFilter='all';function filterLessons(p){lessonFilter=p;renderLessons()}function renderLessons(){const box=document.getElementById('lessonList');let list=lessons;if(lessonFilter==='ielts')list=lessons.filter(l=>l.tag.includes('IELTS'));else if(lessonFilter==='cambridge')list=lessons.filter(l=>l.tag.includes('CAMBRIDGE'));else if(lessonFilter==='toefl')list=lessons.filter(l=>l.tag.includes('TOEFL'));else if(lessonFilter!=='all')list=lessons.filter(l=>l.path===lessonFilter);box.innerHTML=list.map(l=>`<div class="lesson" data-lesson="${l.id}" role="button" tabindex="0"><span class="tag">${l.tag}</span><h3>${l.title}</h3><p>${l.text}</p></div>`).join('')}
+let lessonFilter='all';function filterLessons(p){lessonFilter=p;renderLessons()}
+const curriculum=[
+ {id:'start',title:'Percorso da zero',level:'A1 → A2',description:'Alfabeto, saluti, presentarti, numeri, articoli, verbo essere e prime frasi.',steps:[{type:'lesson',id:0},{type:'drill',id:0},{type:'quiz',id:0},{type:'practice',id:0},{type:'review',id:0},{type:'lesson',id:1},{type:'drill',id:1},{type:'quiz',id:1},{type:'practice',id:1},{type:'review',id:1}]},
+ {id:'a2',title:'Percorso A2',level:'A2',description:'Present simple, past simple, domande, viaggi e conversazioni quotidiane.',steps:[{type:'lesson',id:2},{type:'drill',id:2},{type:'quiz',id:2},{type:'practice',id:2},{type:'review',id:2},{type:'lesson',id:3},{type:'drill',id:3},{type:'quiz',id:3},{type:'practice',id:3},{type:'review',id:3}]},
+ {id:'b1',title:'Percorso B1',level:'B1',description:'Present perfect, futuro, comparativi, hotel, riunioni e IELTS base.',steps:[{type:'lesson',id:4},{type:'drill',id:4},{type:'quiz',id:4},{type:'practice',id:4},{type:'review',id:4},{type:'lesson',id:5},{type:'drill',id:5},{type:'quiz',id:5},{type:'practice',id:5},{type:'review',id:5}]},
+ {id:'b2',title:'Percorso B2',level:'B2',description:'Condizionali, passivo, problemi di viaggio, presentazioni e IELTS avanzato.',steps:[{type:'lesson',id:7},{type:'drill',id:7},{type:'quiz',id:7},{type:'practice',id:7},{type:'review',id:7},{type:'lesson',id:8},{type:'drill',id:8},{type:'quiz',id:8},{type:'practice',id:8},{type:'review',id:8}]},
+ {id:'c1',title:'Percorso C1',level:'C1',description:'Inversione, frasi scisse, condizionali avanzati, passivo avanzato e negoziazioni.',steps:[{type:'lesson',id:9},{type:'drill',id:9},{type:'quiz',id:9},{type:'practice',id:9},{type:'review',id:9},{type:'lesson',id:11},{type:'drill',id:11},{type:'quiz',id:11},{type:'practice',id:11},{type:'review',id:11}]}
+];
+let pathState=JSON.parse(localStorage.getItem('neura-path')||'{}');
+function savePath(){localStorage.setItem('neura-path',JSON.stringify(pathState))}
+function renderCurriculum(){const box=document.getElementById('curriculum');box.innerHTML=curriculum.map(c=>{const done=pathState[c.id]||0;const total=c.steps.length;const pct=Math.round(100*done/total);return '<div class="card"><h3>'+c.title+'</h3><p>'+c.description+'</p><div class="goal">Livello: '+c.level+' • '+done+'/'+total+' passi • '+pct+'%</div><div class="controls"><button onclick="startCurriculum(\''+c.id+'\')">'+(done?'Continua':'Inizia')+'</button></div></div>'}).join('')}
+function startCurriculum(id){const c=curriculum.find(x=>x.id===id);pathState[id]=pathState[id]||0;savePath();runCurriculumStep(id)}
+function runCurriculumStep(id){const c=curriculum.find(x=>x.id===id);const i=pathState[id]||0;if(i>=c.steps.length){add('ai','Complimenti: hai completato il percorso '+c.title+'. Vuoi ripeterlo?');return}const st=c.steps[i];const label={lesson:'la lezione',drill:'il drill',quiz:'il quiz',practice:'la pratica',review:'il ripasso'}[st.type];if(st.type==='lesson')openLesson(st.id);if(st.type==='drill')startLessonDrill(st.id);if(st.type==='quiz')startLessonQuiz(st.id);if(st.type==='practice')practiceLesson(st.id);if(st.type==='review')reviewLesson(st.id);add('system','<button class="ghost" onclick="completeCurriculumStep(\''+id+'\')">Ho finito '+label+'</button>')}
+function completeCurriculumStep(id){const c=curriculum.find(x=>x.id===id);pathState[id]=Math.min((pathState[id]||0)+1,c.steps.length);savePath();renderCurriculum();runCurriculumStep(id)}
+
+function renderLessons(){const box=document.getElementById('lessonList');let list=lessons;if(lessonFilter==='ielts')list=lessons.filter(l=>l.tag.includes('IELTS'));else if(lessonFilter==='cambridge')list=lessons.filter(l=>l.tag.includes('CAMBRIDGE'));else if(lessonFilter==='toefl')list=lessons.filter(l=>l.tag.includes('TOEFL'));else if(lessonFilter!=='all')list=lessons.filter(l=>l.path===lessonFilter);box.innerHTML=list.map(l=>`<div class="lesson" data-lesson="${l.id}" role="button" tabindex="0"><span class="tag">${l.tag}</span><h3>${l.title}</h3><p>${l.text}</p></div>`).join('')}
 document.getElementById('lessonList').addEventListener('click',e=>{const c=e.target.closest('[data-lesson]');if(c)openLesson(+c.dataset.lesson)});
 document.getElementById('lessonList').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const c=e.target.closest('[data-lesson]');if(c){e.preventDefault();openLesson(+c.dataset.lesson)}}});
 function openLesson(id){const l=lessons.find(x=>x.id===id);lessonFocus=l.title+' — '+l.text;document.getElementById('lessonViewer').innerHTML=`<span class="tag">${l.tag}</span><h3>${l.title}</h3><p class="goal">${l.text}</p><div class="controls"><button onclick="startLessonQuiz(${l.id})">Fai il quiz</button><button class="ghost" onclick="startLessonDrill(${l.id})">Drill di pronuncia</button><button class="ghost" onclick="practiceLesson(${l.id})">Pratica con NEURA</button></div><div id="lessonQuiz"></div>`}
@@ -277,7 +293,7 @@ function practiceLesson(id){const l=lessons.find(x=>x.id===id);lessonFocus=l.tit
 function reviewLesson(id){const l=lessons.find(x=>x.id===id);lessonFocus='Ripasso: '+l.title;go('tutor');history=[];const p='Let’s review: '+l.title+'. I will ask you a few questions. Ready?';add('ai',p);speak(p);history.push({role:'assistant',content:p});add('system','<button class="ghost" onclick=\'startLessonDrill('+id+')\'>Fai il drill di pronuncia</button>')}
 function startLessonDrill(id){const l=lessons.find(x=>x.id===id);go('pronunciation');newDrillFromWords(l.drill)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(a==='practice-pronunciation'){lessonFocus='Pronuncia: '+b.dataset.words;go('tutor')}if(a==='practice-vocab'){lessonFocus='Vocabolario: '+b.dataset.word;go('tutor')}});
-renderLessons();
+renderLessons();renderCurriculum();
 let words=JSON.parse(localStorage.getItem('neura-vocab')||'[]');
 function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderVocab(){document.getElementById('vocab').innerHTML=words.length?words.map(w=>`<div class="word"><b>${escapeHtml(w.en)}</b><span>${escapeHtml(w.it)}</span></div>`).join(''):'<div class="word"><b>commute</b><span>andare al lavoro</span></div>'}

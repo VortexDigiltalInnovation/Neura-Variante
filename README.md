@@ -1,14 +1,15 @@
-# NEURA v3.7 — exams & AI pronunciation
+# NEURA v4.1 — più basi A0/A1
 
-- Più lezioni C1.
-- Percorsi per IELTS, Cambridge, TOEFL.
-- Drill di pronuncia con feedback AI quando il backend è disponibile.
-- Fallback locale se il backend non è disponibile.
+Il percorso **Da zero** ora include:
+- Alfabeto e suoni
+- Saluti e presentazioni
+- Numeri da 1 a 20
+- Pronomi
+- Verbo essere
+- Articoli a/an
+- Plurali semplici
+- Domande semplici
+- To be
+- Past simple
 
-Vedi `DEPLOY.md`.
-
-## v3.8 — Lingua delle spiegazioni
-In Preferenze seleziona Italiano oppure Inglese. La scelta si salva automaticamente. Per il tutor via server, pubblica anche server.js.
-
-## v3.9 — Percorso unitario
-In Lezioni scegli un percorso da zero ad A2, B1, B2 o C1. Ogni percorso unisce lezione, drill, quiz, pratica e ripasso.
+Ogni lezione ha drill, quiz, pratica e ripasso.

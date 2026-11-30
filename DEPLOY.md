@@ -38,5 +38,5 @@ Se il backend non è disponibile, l’app usa la valutazione locale.
 ## Diagnostica
 In **Preferenze** premi **Diagnostica** per controllare JavaScript, microfono, riconoscimento vocale e backend.
 
-## Percorso unitario
-In Lezioni scegli un percorso. Premi “Inizia” o “Continua”. Completa ogni passaggio e premi il pulsante per passare al successivo.
+## Percorsi guidati
+In **Lezioni** scegli un percorso e premi **Inizia** o **Continua**. L’app avvia automaticamente lezione, drill, quiz, pratica e ripasso.

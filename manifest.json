@@ -1,22 +1,25 @@
 {
   "name": "NEURA \u2014 English Learning Tutor",
   "short_name": "NEURA",
-  "start_url": "./index.html",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#04060d",
+  "background_color": "#05070f",
   "theme_color": "#04060d",
   "lang": "it",
   "icons": [
     {
       "src": "icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ],
-  "version": "4.0.0"
+  "version": "4.1.0"
 }

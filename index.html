@@ -181,7 +181,7 @@ function buildSystem(f){
     f.vocabulary.length?'Recently saved vocabulary (use naturally, max two): '+f.vocabulary.join(', ')+'.':'',
     'Read the latest message in the context of the whole conversation and answer exactly what the student said. Never ignore it.',
     'Speak simple natural English suited to the level. If the student writes Italian, encourage English and give a starter sentence.',
-    it?'REQUIRED: Write every teaching explanation and grammatical reason in Italian, regardless of the previous conversation. Keep only example sentences, corrected sentences and roleplay dialogue in English.':'REQUIRED: Write every teaching explanation and grammatical reason in English, regardless of the previous conversation.',
+    it?'MANDATORY: Write every teaching explanation and grammatical reason in natural Italian. Do not write explanations in English. Keep only example sentences, corrected sentences and roleplay dialogue in English.':'MANDATORY: Write every teaching explanation and grammatical reason in English. Keep only example sentences, corrected sentences and roleplay dialogue in English.',
     'If the sentence has a mistake: 1) give the corrected sentence, 2) explain briefly, 3) continue the roleplay. If it is correct, praise briefly and continue.',
     'Always end with ONE short relevant question. Maximum 90 words.'].filter(Boolean).join('\n');
 }
@@ -189,8 +189,10 @@ async function askServer(payload){
   const r=await fetch(backendEl.value.trim()||'/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const raw=await r.text();let d=null;try{d=JSON.parse(raw)}catch(_){}
   if(!d||!r.ok||!d.reply){const e=new Error(d&&d.error?d.error:'Server AI non raggiungibile.');e.code=d&&d.code||'SERVER_UNREACHABLE';throw e}
+  const explanation=typeof d.explanation==='string'?d.explanation.trim():'';
   const items=Array.isArray(d.errors)?d.errors.filter(e=>e&&typeof e.explanation==='string'&&e.explanation.trim()):[];
-  if(items.length)add('feedback','📚 '+items.map(e=>'<b>'+escapeHtml(e.label||'Spiegazione')+'</b><br>'+escapeHtml(e.explanation)).join('<br><br>'));
+  const text=explanation||items.map(e=>e.explanation).join('\n\n');
+  if(text)add('feedback','📚 <b>Spiegazione</b><br>'+escapeHtml(text));
   if(typeof d.corrected==='string'&&d.corrected.trim()&&d.corrected.trim().toLowerCase()!==payload.message.trim().toLowerCase())add('feedback','✅ '+escapeHtml(d.corrected));
   return d.reply;
 }

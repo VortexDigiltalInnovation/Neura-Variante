@@ -3,187 +3,219 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#05070f" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#05070f">
+<meta name="theme-color" content="#0b1220" id="metaTheme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="NEURA — Tutor di inglese AI per smartphone. Lezioni, drill, quiz e conversazione.">
+<meta name="description" content="NEURA — Guida personalizzata all’inglese. Valuta il tuo livello e ti accompagna lezione dopo lezione.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>NEURA 6 — AI English Tutor</title>
+<title>NEURA — La tua guida all’inglese</title>
 <style>
-:root{
-  --bg:#05070f;--panel:rgba(12,18,34,.92);--panel2:#0c1222;
-  --neon:#5df2ff;--violet:#8b5cf6;--pink:#ff4fd8;
-  --text:#eaf4ff;--muted:#8ea3c4;--ok:#39ffb0;--bad:#ff5d7a;--warn:#ffc857;
-  --card:rgba(16,24,44,.82);--border:rgba(93,242,255,.16);
-  --radius:16px;--safe-b:env(safe-area-inset-bottom,0px);
-  --shadow:0 8px 32px rgba(0,0,0,.35);
+:root, [data-theme="dark"] {
+  --bg:#070b14; --bg2:#0c1220; --panel:rgba(14,20,36,.92); --card:rgba(18,26,46,.88);
+  --text:#eef5ff; --muted:#8fa3c0; --border:rgba(120,160,255,.14);
+  --accent:#5b8cff; --accent2:#a78bfa; --neon:#5df2ff; --ok:#34d399; --bad:#fb7185; --warn:#fbbf24;
+  --grad:linear-gradient(135deg,#5b8cff,#a78bfa 55%,#f472b6);
+  --shadow:0 12px 40px rgba(0,0,0,.4); --glow:0 0 28px rgba(91,140,255,.25);
+  --tab-bg:rgba(7,11,20,.94); --input-bg:#0e1628;
+}
+[data-theme="light"] {
+  --bg:#f4f7fc; --bg2:#e8eef8; --panel:rgba(255,255,255,.95); --card:#ffffff;
+  --text:#0f172a; --muted:#64748b; --border:rgba(15,23,42,.1);
+  --accent:#3b6ef5; --accent2:#7c3aed; --neon:#2563eb; --ok:#059669; --bad:#e11d48; --warn:#d97706;
+  --grad:linear-gradient(135deg,#3b6ef5,#7c3aed 55%,#db2777);
+  --shadow:0 12px 32px rgba(15,23,42,.08); --glow:0 0 24px rgba(59,110,245,.15);
+  --tab-bg:rgba(255,255,255,.94); --input-bg:#f1f5f9;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;line-height:1.45;-webkit-font-smoothing:antialiased}
-.bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(1000px 700px at 8% 0%,rgba(93,242,255,.14),transparent 55%),radial-gradient(900px 600px at 95% 8%,rgba(139,92,246,.16),transparent 55%),linear-gradient(180deg,#04060c,#070b16)}
-.grid{position:fixed;inset:0;z-index:-1;background-image:linear-gradient(rgba(93,242,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(93,242,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 50% 15%,black 12%,transparent 78%);pointer-events:none}
-.shell{max-width:740px;margin:0 auto;padding:12px 14px calc(92px + var(--safe-b))}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;line-height:1.45;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+.bg{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(900px 500px at 10% -10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 60%),
+  radial-gradient(700px 400px at 100% 0%,color-mix(in srgb,var(--accent2) 18%,transparent),transparent 55%),
+  linear-gradient(180deg,var(--bg),var(--bg2));pointer-events:none}
+.shell{max-width:720px;margin:0 auto;padding:12px 14px calc(96px + env(safe-area-inset-bottom,0px))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
 .brand{display:flex;align-items:center;gap:10px}
-.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,#5df2ff,#8b5cf6 55%,#ff4fd8);box-shadow:0 0 24px rgba(93,242,255,.35);flex-shrink:0}
-.logo span{color:#04121a;font-size:18px}
-.brand h1{font-size:16px;letter-spacing:.1em;font-weight:700}
-.brand small{color:var(--muted);display:block;font-size:10px;letter-spacing:.14em}
-.ver{font-size:9px;color:var(--muted);letter-spacing:.14em;border:1px solid var(--border);padding:3px 8px;border-radius:99px}
-.chip{border:1px solid var(--border);background:rgba(93,242,255,.08);color:var(--neon);padding:5px 10px;border-radius:99px;font-size:12px;font-weight:600}
-.screen{display:none;animation:fade .22s ease}
+.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:900;background:var(--grad);box-shadow:var(--glow);flex-shrink:0}
+.logo span{color:#fff;font-size:17px}
+.brand h1{font-size:15px;letter-spacing:.08em;font-weight:800}
+.brand small{color:var(--muted);display:block;font-size:10px;letter-spacing:.12em}
+.chip{border:1px solid var(--border);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--neon);padding:6px 11px;border-radius:99px;font-size:12px;font-weight:700}
+.icon-btn{width:42px;height:42px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:16px}
+.screen{display:none;animation:up .28s ease}
 .screen.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;backdrop-filter:blur(14px);box-shadow:var(--shadow)}
-.card h2,.card h3{font-size:15px;margin-bottom:8px;letter-spacing:.02em}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+.card h2{font-size:16px;margin-bottom:6px;font-weight:800}
+.card h3{font-size:14px;margin:10px 0 6px;font-weight:700}
 .muted{color:var(--muted);font-size:13px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row.between{justify-content:space-between}
-button,.btn{appearance:none;border:none;cursor:pointer;font:inherit;font-weight:600;font-size:13px;border-radius:12px;padding:10px 14px;transition:transform .12s,opacity .12s,background .15s,box-shadow .15s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-button:active,.btn:active{transform:scale(.97)}
+button,.btn{appearance:none;border:none;cursor:pointer;font:inherit;font-weight:700;font-size:13px;border-radius:14px;padding:12px 16px;min-height:46px;transition:transform .12s,box-shadow .15s,opacity .15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:not-allowed}
-.primary{background:linear-gradient(135deg,#5df2ff,#8b5cf6);color:#04121a;box-shadow:0 4px 18px rgba(93,242,255,.22)}
-.ghost{background:rgba(93,242,255,.07);border:1px solid var(--border);color:var(--text)}
-.danger{background:rgba(255,93,122,.12);border:1px solid rgba(255,93,122,.32);color:var(--bad)}
-.ok-btn{background:rgba(57,255,176,.12);border:1px solid rgba(57,255,176,.28);color:var(--ok)}
+.primary{background:var(--grad);color:#fff;box-shadow:var(--glow)}
+.ghost{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--border);color:var(--text)}
+.danger{background:color-mix(in srgb,var(--bad) 12%,transparent);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad)}
+.ok-btn{background:color-mix(in srgb,var(--ok) 14%,transparent);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);color:var(--ok)}
 .full{width:100%}
-.tabbar{position:fixed;left:0;right:0;bottom:0;padding:8px 8px calc(8px + var(--safe-b));background:rgba(5,7,15,.94);border-top:1px solid var(--border);backdrop-filter:blur(18px);display:flex;justify-content:space-around;gap:2px;z-index:50}
-.tabbar button{flex:1;max-width:88px;background:transparent;color:var(--muted);flex-direction:column;gap:2px;padding:6px 2px;font-size:10px;letter-spacing:.03em;border-radius:12px}
-.tabbar button.active{color:var(--neon);background:rgba(93,242,255,.1)}
-.tabbar .ico{font-size:17px;line-height:1}
+.tabbar{position:fixed;left:0;right:0;bottom:0;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:var(--tab-bg);border-top:1px solid var(--border);backdrop-filter:blur(18px);display:flex;justify-content:space-around;gap:2px;z-index:50}
+.tabbar button{flex:1;max-width:86px;background:transparent;color:var(--muted);flex-direction:column;gap:2px;padding:6px 2px;font-size:10px;min-height:52px;border-radius:14px;font-weight:600}
+.tabbar button.active{color:var(--neon);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.tabbar .ico{font-size:18px;line-height:1}
+
+/* Guide hero */
+.hero{background:var(--grad);border-radius:22px;padding:20px 18px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden;box-shadow:var(--glow)}
+.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero h2{font-size:20px;font-weight:900;margin-bottom:6px;position:relative;z-index:1}
+.hero p{font-size:13px;opacity:.92;position:relative;z-index:1;max-width:85%}
+.hero .next{margin-top:14px;position:relative;z-index:1}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.metric{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 6px;text-align:center;box-shadow:var(--shadow)}
+.metric .val{font-size:18px;font-weight:900;color:var(--neon)}
+.metric .lbl{font-size:9px;color:var(--muted);letter-spacing:.04em;margin-top:2px;font-weight:600}
+.progress-bar{height:8px;background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:99px;overflow:hidden;margin-top:8px}
+.progress-bar>div{height:100%;background:var(--grad);border-radius:99px;transition:width .4s ease}
+.path-card,.lesson-card,.choice{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;transition:border-color .15s,transform .12s;box-shadow:var(--shadow)}
+.path-card:active,.lesson-card:active,.choice:active{transform:scale(.99)}
+.choice.selected{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.tag{display:inline-block;font-size:10px;letter-spacing:.06em;color:var(--neon);border:1px solid var(--border);padding:3px 8px;border-radius:99px;margin-bottom:6px;font-weight:700}
+.qa{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--border);text-align:left;cursor:pointer;min-height:72px;box-shadow:var(--shadow)}
+.qa strong{display:block;font-size:13px;margin-bottom:3px}
+.qa span{font-size:11px;color:var(--muted)}
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 
 /* Chat */
-.chat{display:flex;flex-direction:column;gap:10px;min-height:200px;max-height:46vh;overflow-y:auto;padding:4px 2px 12px;scroll-behavior:smooth}
-.bubble{max-width:90%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
-.bubble.user{align-self:flex-end;background:linear-gradient(135deg,rgba(93,242,255,.18),rgba(139,92,246,.22));border:1px solid rgba(93,242,255,.28)}
-.bubble.bot{align-self:flex-start;background:rgba(16,24,44,.95);border:1px solid var(--border)}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:180px;max-height:42vh;overflow-y:auto;padding:4px 2px 12px}
+.bubble{max-width:90%;padding:11px 13px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.bubble.user{align-self:flex-end;background:color-mix(in srgb,var(--accent) 22%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.bubble.bot{align-self:flex-start;background:var(--card);border:1px solid var(--border)}
 .bubble .meta{font-size:11px;color:var(--muted);margin-top:6px}
-.bubble .scores{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-.score-pill{font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(93,242,255,.1);border:1px solid var(--border)}
-.score-pill.high{color:var(--ok);border-color:rgba(57,255,176,.3)}
-.score-pill.mid{color:var(--warn)}
-.score-pill.low{color:var(--bad);border-color:rgba(255,93,122,.3)}
-.explanation{margin-top:8px;padding:8px 10px;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.22);border-radius:10px;font-size:13px;color:#d8c8ff}
-.tip-box{margin-top:6px;padding:6px 10px;background:rgba(93,242,255,.08);border-radius:8px;font-size:12px;color:var(--neon)}
+.explanation{margin-top:8px;padding:8px 10px;background:color-mix(in srgb,var(--accent2) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent2) 25%,transparent);border-radius:12px;font-size:13px}
+.tip-box{margin-top:6px;padding:6px 10px;background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:10px;font-size:12px;color:var(--neon)}
+.scores{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.score-pill{font-size:11px;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--accent) 10%,transparent);border:1px solid var(--border);font-weight:700}
+.score-pill.high{color:var(--ok)}.score-pill.mid{color:var(--warn)}.score-pill.low{color:var(--bad)}
 .controls{display:flex;gap:8px;margin-top:8px;align-items:flex-end}
-.controls textarea{flex:1;min-height:48px;max-height:120px;background:var(--panel2);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:10px 12px;font:inherit;resize:vertical}
-.controls textarea:focus{outline:2px solid rgba(93,242,255,.32)}
-.mic{width:48px;height:48px;border-radius:50%;background:rgba(93,242,255,.1);border:1px solid var(--border);color:var(--neon);font-size:18px;flex-shrink:0}
-.mic.listening{background:rgba(255,93,122,.18);border-color:var(--bad);color:var(--bad);animation:pulse 1.2s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,93,122,.35)}50%{box-shadow:0 0 0 10px transparent}}
+.controls textarea{flex:1;min-height:50px;max-height:120px;background:var(--input-bg);border:1px solid var(--border);border-radius:14px;color:var(--text);padding:12px;font:inherit;font-size:16px;resize:vertical}
+.controls textarea:focus,.input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.mic{width:52px;height:52px;border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid var(--border);color:var(--neon);font-size:18px;flex-shrink:0}
+.mic.listening{background:color-mix(in srgb,var(--bad) 18%,transparent);border-color:var(--bad);color:var(--bad);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 40%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
 .status{font-size:12px;color:var(--muted);min-height:18px;margin-top:4px}
-.scenarios{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scenarios{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
 .scenarios::-webkit-scrollbar{display:none}
-.scenario{flex-shrink:0;padding:7px 12px;border-radius:99px;background:rgba(93,242,255,.05);border:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer}
-.scenario.active{background:rgba(93,242,255,.16);color:var(--neon);border-color:rgba(93,242,255,.38)}
+.scenario{flex-shrink:0;padding:8px 13px;border-radius:99px;background:color-mix(in srgb,var(--accent) 6%,transparent);border:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;min-height:40px}
+.scenario.active{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--neon);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
 
-/* Cards */
-.path-card,.lesson-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;cursor:pointer;transition:border-color .15s,transform .12s}
-.path-card:hover,.lesson-card:hover{border-color:rgba(93,242,255,.38)}
-.path-card:active,.lesson-card:active{transform:scale(.99)}
-.tag{display:inline-block;font-size:10px;letter-spacing:.08em;color:var(--neon);border:1px solid var(--border);padding:2px 7px;border-radius:99px;margin-bottom:6px}
-.progress-bar{height:6px;background:rgba(93,242,255,.1);border-radius:99px;overflow:hidden;margin-top:8px}
-.progress-bar>div{height:100%;background:linear-gradient(90deg,var(--neon),var(--violet));border-radius:99px;transition:width .35s ease}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-.metric{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center}
-.metric .val{font-size:18px;font-weight:800;color:var(--neon)}
-.metric .lbl{font-size:9px;color:var(--muted);letter-spacing:.05em;margin-top:2px}
-.word{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(93,242,255,.07);gap:8px}
+.opt{display:block;width:100%;text-align:left;padding:14px;margin-bottom:8px;background:color-mix(in srgb,var(--accent) 6%,transparent);border:1px solid var(--border);border-radius:14px;color:var(--text);font-weight:600;min-height:48px}
+.opt.correct{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);color:var(--bad)}
+.drill-word{font-size:26px;font-weight:900;text-align:center;margin:16px 0;color:var(--neon)}
+.word{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);gap:8px}
 .word:last-child{border-bottom:none}
-.word .en{font-weight:700}
-.word .it{color:var(--muted);font-size:13px}
-.word .due{font-size:11px;color:var(--warn)}
-.srs-btn{padding:6px 10px;font-size:12px;border-radius:8px}
-.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;background:rgba(93,242,255,.05);border:1px solid var(--border);border-radius:12px;color:var(--text);font-weight:500}
-.opt.correct{border-color:var(--ok);background:rgba(57,255,176,.1);color:var(--ok)}
-.opt.wrong{border-color:var(--bad);background:rgba(255,93,122,.08);color:var(--bad)}
-.drill-word{font-size:26px;font-weight:800;text-align:center;letter-spacing:.03em;margin:14px 0;color:var(--neon)}
+.word .en{font-weight:800}.word .it{color:var(--muted);font-size:13px}.word .due{font-size:11px;color:var(--warn);font-weight:700}
+.srs-btn{padding:8px 12px;font-size:12px;border-radius:10px;min-height:40px}
 .badges{display:flex;flex-wrap:wrap;gap:8px}
-.badge-card{width:calc(50% - 4px);background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;font-size:12px}
-.badge-card.locked{opacity:.38}
-.badge-card .ico{font-size:22px;margin-bottom:4px}
-label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
-input[type=text],input[type=password],select{width:100%;padding:10px 12px;margin-bottom:12px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;color:var(--text);font:inherit}
-input:focus,select:focus{outline:2px solid rgba(93,242,255,.28)}
-.diag-box{font-family:ui-monospace,monospace;font-size:12px;background:#080c16;border:1px solid var(--border);border-radius:10px;padding:10px;white-space:pre-wrap;max-height:220px;overflow-y:auto;color:var(--muted)}
-.toast{position:fixed;bottom:calc(84px + var(--safe-b));left:50%;transform:translateX(-50%) translateY(16px);background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;z-index:100;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:90%;box-shadow:var(--shadow)}
+.badge-card{width:calc(50% - 4px);background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center;font-size:12px;box-shadow:var(--shadow)}
+.badge-card.locked{opacity:.35}
+.badge-card .ico{font-size:24px;margin-bottom:4px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+input[type=text],input[type=password],select,.input{width:100%;padding:12px 14px;margin-bottom:12px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font:inherit;font-size:16px}
+.diag-box{font-family:ui-monospace,monospace;font-size:11px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;padding:12px;white-space:pre-wrap;max-height:220px;overflow-y:auto;color:var(--muted)}
+.toast{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(16px);background:var(--card);border:1px solid var(--border);color:var(--text);padding:12px 16px;border-radius:14px;font-size:13px;z-index:100;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:90%;box-shadow:var(--shadow);font-weight:600}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.install-banner{background:linear-gradient(135deg,rgba(93,242,255,.12),rgba(139,92,246,.12));border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:12px;display:none;align-items:center;gap:10px;justify-content:space-between}
+.install-banner{background:color-mix(in srgb,var(--accent) 12%,var(--card));border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:12px;display:none;align-items:center;gap:10px;justify-content:space-between}
 .install-banner.show{display:flex}
 .empty{text-align:center;padding:28px 12px;color:var(--muted)}
-.empty .ico{font-size:34px;margin-bottom:8px;opacity:.55}
-.onboard{position:fixed;inset:0;z-index:200;background:rgba(4,6,12,.92);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
-.onboard .card{max-width:400px;width:100%;margin:0}
-.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.qa{padding:14px;border-radius:14px;background:rgba(93,242,255,.06);border:1px solid var(--border);text-align:left;cursor:pointer}
-.qa strong{display:block;font-size:13px;margin-bottom:2px}
-.qa span{font-size:11px;color:var(--muted)}
-.listening-box{text-align:center;padding:20px 10px}
-.listening-box .phrase{font-size:20px;font-weight:700;color:var(--neon);margin:12px 0}
-@media(max-width:420px){.metrics{grid-template-columns:repeat(2,1fr)}.badge-card{width:100%}}
+.empty .ico{font-size:36px;margin-bottom:8px;opacity:.5}
 
-/* Mobile-first touch */
-button,.btn,.opt,.scenario,.qa,.chip{min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.tabbar button{min-height:52px}
-.controls textarea{font-size:16px} /* avoid iOS zoom */
-input,select{font-size:16px}
-.mic{width:52px;height:52px}
-@media(max-width:480px){
-  .shell{padding:10px 12px calc(96px + var(--safe-b))}
-  .chat{max-height:42vh}
+/* Onboarding overlay */
+.guide-overlay{position:fixed;inset:0;z-index:200;background:var(--bg);overflow-y:auto;padding:20px 16px calc(30px + env(safe-area-inset-bottom,0px))}
+.guide-overlay .inner{max-width:440px;margin:0 auto}
+.guide-step{display:none;animation:up .3s ease}
+.guide-step.active{display:block}
+.guide-progress{display:flex;gap:6px;margin-bottom:20px}
+.guide-progress span{flex:1;height:4px;border-radius:99px;background:var(--border)}
+.guide-progress span.on{background:var(--grad)}
+.level-result{text-align:center;padding:20px 10px}
+.level-result .big{font-size:48px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin:10px 0}
+.companion{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--accent) 8%,var(--card));border:1px solid var(--border);margin-bottom:12px}
+.companion .avatar{width:40px;height:40px;border-radius:12px;background:var(--grad);display:grid;place-items:center;font-weight:900;color:#fff;flex-shrink:0}
+.companion .body{flex:1;font-size:13px}
+.companion .body strong{display:block;margin-bottom:2px}
+
+@media(max-width:420px){
   .metrics{grid-template-columns:repeat(2,1fr)}
-  .quick-actions{grid-template-columns:1fr 1fr}
+  .badge-card{width:100%}
 }
-
 </style>
 </head>
-<body>
-<div class="bg"></div><div class="grid"></div>
+<body data-theme="dark">
+<div class="bg"></div>
 <div class="shell">
 <header>
-  <div class="brand"><div class="logo"><span>N</span></div><div><h1>NEURA</h1><small>AI ENGLISH TUTOR</small></div></div>
-  <div class="row"><span class="ver">v6.0</span><span class="chip" id="levelChip">A2</span></div>
+  <div class="brand">
+    <div class="logo"><span>N</span></div>
+    <div><h1>NEURA</h1><small>LA TUA GUIDA</small></div>
+  </div>
+  <div class="row">
+    <button class="icon-btn" id="themeBtn" title="Tema" aria-label="Cambia tema">☀</button>
+    <span class="chip" id="levelChip">—</span>
+  </div>
 </header>
 
 <!-- HOME -->
 <section id="home" class="screen active">
   <div class="install-banner" id="installBanner">
-    <div><strong>Aggiungi alla Home</strong><div class="muted">Come una vera app sul telefono, anche offline.</div></div>
-    <button class="primary" id="installBtn">Installa sul telefono</button>
+    <div><strong>Aggiungi alla Home</strong><div class="muted">Come una app sul telefono.</div></div>
+    <button class="primary" id="installBtn">Installa</button>
   </div>
+
+  <div class="hero" id="heroCard">
+    <h2 id="heroTitle">Continua il percorso</h2>
+    <p id="heroSub">La tua guida personalizzata all’inglese.</p>
+    <div class="next"><button class="primary" id="heroCta" style="background:#fff;color:#1e1b4b">Continua →</button></div>
+  </div>
+
   <div class="metrics">
     <div class="metric"><div class="val" id="streakVal">0</div><div class="lbl">STREAK</div></div>
     <div class="metric"><div class="val" id="xpVal">0</div><div class="lbl">XP</div></div>
-    <div class="metric"><div class="val" id="minVal">0</div><div class="lbl">MIN OGGI</div></div>
-    <div class="metric"><div class="val" id="dueVal">0</div><div class="lbl">DA RIPASSARE</div></div>
+    <div class="metric"><div class="val" id="minVal">0</div><div class="lbl">MIN</div></div>
+    <div class="metric"><div class="val" id="pathPct">0%</div><div class="lbl">PERCORSO</div></div>
   </div>
+
+  <div class="companion" id="companionBox">
+    <div class="avatar">N</div>
+    <div class="body"><strong>Il tuo coach</strong><span id="companionText">Valutiamo insieme il tuo livello e costruiamo il percorso.</span></div>
+  </div>
+
   <div class="card">
     <div class="row between"><h2 style="margin:0">Missione di oggi</h2><span class="chip" id="missionStatus">—</span></div>
-    <p class="muted" id="missionText" style="margin:6px 0 10px">Completa lezione, drill e 5 minuti di pratica.</p>
+    <p class="muted" id="missionText" style="margin:6px 0 10px">Completa il prossimo passo del percorso.</p>
     <div class="progress-bar"><div id="missionBar" style="width:0%"></div></div>
     <div class="quick-actions">
-      <button class="qa" onclick="go('lessons')"><strong>📖 Percorso</strong><span>Lezioni guidate</span></button>
-      <button class="qa" onclick="go('tutor')"><strong>💬 Tutor</strong><span>Conversazione AI</span></button>
-      <button class="qa" onclick="go('vocab');startReview()"><strong>🗂 Ripasso</strong><span>Vocabolario SRS</span></button>
-      <button class="qa" onclick="startQuickListen()"><strong>🎧 Ascolto</strong><span>Listening rapido</span></button>
+      <button class="qa" onclick="continueJourney()"><strong>▶ Prossimo passo</strong><span>Guidato</span></button>
+      <button class="qa" onclick="go('tutor')"><strong>💬 Tutor libero</strong><span>Conversazione</span></button>
+      <button class="qa" onclick="go('vocab');startReview()"><strong>🗂 Ripasso</strong><span>Vocabolario</span></button>
+      <button class="qa" onclick="go('lessons')"><strong>📖 Lezioni</strong><span>Catalogo</span></button>
     </div>
   </div>
-  <div class="card"><h2>Progresso settimanale</h2><div class="row gap" style="margin-top:8px" id="weeklyBars"></div><p class="muted" style="margin-top:8px" id="weeklySummary">—</p></div>
+
+  <div class="card"><h2>Settimana</h2><div class="row" style="margin-top:8px;gap:4px" id="weeklyBars"></div><p class="muted" style="margin-top:8px" id="weeklySummary">—</p></div>
   <div class="card"><h2>Badge</h2><div class="badges" id="badges"></div></div>
   <div class="card"><h2>Errori frequenti</h2><div id="errorHistory" class="muted">Nessun errore ancora.</div></div>
 </section>
 
 <!-- TUTOR -->
 <section id="tutor" class="screen">
-  <div class="card" style="padding-bottom:8px">
+  <div class="card" style="padding-bottom:10px">
     <div class="row between" style="margin-bottom:8px">
       <h2 style="margin:0">Tutor AI</h2>
-      <select id="levelSelect" style="width:auto;margin:0;padding:6px 10px;font-size:12px">
+      <select id="levelSelect" style="width:auto;margin:0;padding:8px 10px;font-size:12px">
         <option value="A0">A0</option><option value="A1">A1</option><option value="A2" selected>A2</option>
         <option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option>
       </select>
@@ -193,33 +225,34 @@ input,select{font-size:16px}
   <div class="chat" id="chat"></div>
   <div class="status" id="status"></div>
   <div class="controls">
-    <textarea id="text" placeholder="Scrivi in inglese o italiano…" rows="2"></textarea>
+    <textarea id="text" placeholder="Scrivi in inglese…" rows="2"></textarea>
     <button class="mic" id="mic" title="Parla">🎤</button>
-    <button class="primary" id="send" style="height:48px;padding:0 16px">Invia</button>
+    <button class="primary" id="send" style="height:52px;padding:0 16px">Invia</button>
   </div>
   <div class="row" style="margin-top:8px">
-    <button class="ghost" onclick="repeatLast()">🔊 Ripeti</button>
+    <button class="ghost" onclick="repeatLast()">🔊</button>
     <button class="ghost" onclick="clearChat()">Pulisci</button>
-    <button class="ghost" onclick="suggestStarter()">💡 Aiuto frase</button>
+    <button class="ghost" onclick="suggestStarter()">💡 Aiuto</button>
   </div>
 </section>
 
 <!-- LESSONS -->
 <section id="lessons" class="screen">
   <div class="card">
-    <h2>Percorsi guidati</h2>
-    <p class="muted">Lezione → drill → quiz → pratica → ripasso. L’app avanza automaticamente.</p>
-    <div id="curriculum" style="margin-top:12px"></div>
+    <h2>Il tuo percorso</h2>
+    <p class="muted">NEURA ti guida passo dopo passo. Puoi anche aprire lezioni singole.</p>
+    <button class="primary full" style="margin-top:10px" onclick="continueJourney()">Continua da dove sei</button>
+    <div id="curriculum" style="margin-top:14px"></div>
   </div>
   <div class="card">
-    <h2>Tutte le lezioni</h2>
+    <h2>Catalogo lezioni</h2>
     <div class="row" style="margin-bottom:10px;gap:6px" id="filterRow">
       <button class="primary" data-filter="all" onclick="filterLessons('all')">Tutte</button>
       <button class="ghost" data-filter="grammar" onclick="filterLessons('grammar')">Grammatica</button>
       <button class="ghost" data-filter="travel" onclick="filterLessons('travel')">Viaggi</button>
       <button class="ghost" data-filter="work" onclick="filterLessons('work')">Lavoro</button>
-      <button class="ghost" data-filter="exam" onclick="filterLessons('exam')">Esami</button>
       <button class="ghost" data-filter="daily" onclick="filterLessons('daily')">Quotidiano</button>
+      <button class="ghost" data-filter="exam" onclick="filterLessons('exam')">Esami</button>
     </div>
     <div id="lessonList"></div>
   </div>
@@ -230,144 +263,135 @@ input,select{font-size:16px}
 <section id="vocab" class="screen">
   <div class="card">
     <h2>Vocabolario · SRS</h2>
-    <p class="muted">Spaced repetition: le parole difficili tornano prima.</p>
+    <p class="muted">Ripasso intelligente: le parole difficili tornano prima.</p>
     <div class="row" style="margin-top:10px">
-      <button class="primary" onclick="startReview()">Ripassa ora</button>
+      <button class="primary" onclick="startReview()">Ripassa</button>
       <button class="ghost" onclick="addWordPrompt()">+ Parola</button>
-      <button class="ghost" onclick="startListeningPractice()">🎧 Pronuncia</button>
     </div>
   </div>
   <div class="card" id="reviewArea" style="display:none"></div>
-  <div class="card"><h2>Le tue parole <span class="muted" id="wordCount"></span></h2><div id="wordList"></div></div>
+  <div class="card"><h2>Parole <span class="muted" id="wordCount"></span></h2><div id="wordList"></div></div>
 </section>
 
 <!-- SETTINGS -->
 <section id="settings" class="screen">
   <div class="card">
     <h2>Preferenze</h2>
+    <label>Tema</label>
+    <select id="prefTheme"><option value="dark">Notte</option><option value="light">Giorno</option></select>
     <label>Livello CEFR</label>
     <select id="prefLevel">
-      <option value="A0">A0 — Assoluto principiante</option>
-      <option value="A1">A1 — Principiante</option>
-      <option value="A2" selected>A2 — Elementare</option>
-      <option value="B1">B1 — Intermedio</option>
-      <option value="B2">B2 — Intermedio superiore</option>
-      <option value="C1">C1 — Avanzato</option>
+      <option value="A0">A0</option><option value="A1">A1</option><option value="A2" selected>A2</option>
+      <option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option>
     </select>
     <label>Lingua spiegazioni</label>
     <select id="lang"><option value="it" selected>Italiano</option><option value="en">English</option></select>
-    <label>Voce sintesi</label>
+    <label>Voce</label>
     <select id="voice"></select>
-    <label>Server AI (sul telefono lascia /api/tutor)</label>
-    <input type="text" id="backend" placeholder="https://…workers.dev/api/tutor">
-    <label>Base worker (per health e altri endpoint)</label>
-    <input type="text" id="workerBase" placeholder="https://…workers.dev">
-    <label>Token sul telefono (solo se non usi il server — sconsigliato)</label>
-    <input type="password" id="apiToken" placeholder="Incolla il token del worker" autocomplete="off">
-    <label>Passphrase di cifratura (non viene salvata)</label>
-    <input type="password" id="tokenPass" placeholder="Scegli una passphrase forte" autocomplete="new-password">
+    <label>Server AI (telefono: lascia /api/tutor)</label>
+    <input type="text" id="backend" placeholder="/api/tutor">
+    <label>Token sul telefono (sconsigliato)</label>
+    <input type="password" id="apiToken" placeholder="Solo se non usi il server" autocomplete="off">
+    <label>Passphrase cifratura</label>
+    <input type="password" id="tokenPass" placeholder="Passphrase" autocomplete="new-password">
     <p class="muted" id="tokenStatus" style="margin-bottom:10px">Token: non configurato</p>
     <div class="row" style="margin-bottom:12px">
-      <button class="primary" id="saveToken" type="button">Cifra e salva token</button>
-      <button class="ghost" id="unlockTokenBtn" type="button">Sblocca token</button>
-      <button class="danger" id="clearToken" type="button">Elimina token</button>
+      <button class="ghost" id="saveToken" type="button">Cifra token</button>
+      <button class="ghost" id="unlockTokenBtn" type="button">Sblocca</button>
+      <button class="danger" id="clearToken" type="button">Elimina</button>
     </div>
-    <label>Chiave OpenRouter (fallback, in chiaro in locale)</label>
-    <input type="password" id="apikey" placeholder="sk-or-… (solo se non usi il worker)">
+    <label>OpenRouter (fallback)</label>
+    <input type="password" id="apikey" placeholder="sk-or-…">
     <div class="row">
-      <button class="primary" id="save">Salva preferenze</button>
+      <button class="primary" id="save">Salva</button>
       <button class="ghost" id="diagBtn">Diagnostica</button>
+      <button class="ghost" onclick="restartGuide()">Rifai guida</button>
     </div>
   </div>
   <div class="card" id="diag" style="display:none"><h2>Diagnostica</h2><div class="diag-box" id="diagOut"></div><button class="ghost" id="copyDiag" style="margin-top:8px">Copia</button></div>
   <div class="card"><h2>Dati</h2><div class="row"><button class="ghost" id="export">Esporta</button><button class="ghost" id="importBtn">Importa</button><button class="danger" id="reset">Azzera</button></div><input type="file" id="importFile" accept="application/json" style="display:none"></div>
-  <div class="card"><h2>Info</h2><p class="muted">NEURA 6.0 — Tutor AI per italofoni. Offline per lezioni, quiz e SRS. Il tutor AI richiede backend o chiave OpenRouter.</p></div>
+  <div class="card"><h2>Info</h2><p class="muted">NEURA 7 — Guida personalizzata all’inglese. Valuta il livello, costruisce il percorso e ti accompagna lezione dopo lezione.</p></div>
 </section>
 </div>
 
 <nav class="tabbar">
   <button data-screen="home" class="active"><span class="ico">⌂</span>Home</button>
   <button data-screen="tutor"><span class="ico">💬</span>Tutor</button>
-  <button data-screen="lessons"><span class="ico">📖</span>Lezioni</button>
+  <button data-screen="lessons"><span class="ico">📖</span>Percorso</button>
   <button data-screen="vocab"><span class="ico">🗂</span>Vocab</button>
   <button data-screen="settings"><span class="ico">⚙</span>Info</button>
 </nav>
 <div class="toast" id="toast"></div>
-<div class="onboard" id="onboard" style="display:none">
-  <div class="card">
-    <h2>Benvenuto in NEURA 6</h2>
-    <p class="muted" style="margin:8px 0 14px">Tutor di inglese AI pensato per chi parla italiano. Scegli il tuo livello per partire.</p>
-    <label>Il tuo livello</label>
-    <select id="onLevel">
-      <option value="A0">A0 — Parto da zero</option>
-      <option value="A1">A1 — So poche cose</option>
-      <option value="A2" selected>A2 — Frasi semplici</option>
-      <option value="B1">B1 — Conversazione base</option>
-      <option value="B2">B2 — Abbastanza fluente</option>
-      <option value="C1">C1 — Avanzato</option>
-    </select>
-    <button class="primary full" onclick="finishOnboard()">Inizia</button>
+
+<!-- GUIDED ONBOARDING -->
+<div class="guide-overlay" id="guideOverlay" style="display:none">
+  <div class="inner">
+    <div class="guide-progress" id="guideProg">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="guide-step" data-step="0">
+      <div class="logo" style="width:64px;height:64px;margin:0 auto 16px;font-size:24px"><span>N</span></div>
+      <h2 style="text-align:center;font-size:24px;font-weight:900;margin-bottom:8px">Benvenuto in NEURA</h2>
+      <p class="muted" style="text-align:center;margin-bottom:20px">Non è un semplice elenco di lezioni. NEURA capisce a che punto sei e ti accompagna, passo dopo passo, fino al livello che vuoi raggiungere.</p>
+      <button class="primary full" onclick="guideNext()">Iniziamo</button>
+    </div>
+
+    <div class="guide-step" data-step="1">
+      <h2 style="font-size:20px;font-weight:900;margin-bottom:8px">Il tuo obiettivo</h2>
+      <p class="muted" style="margin-bottom:14px">Cosa vuoi ottenere con l’inglese?</p>
+      <div id="goalChoices"></div>
+      <button class="primary full" style="margin-top:12px" onclick="guideNext()" id="goalContinue" disabled>Continua</button>
+    </div>
+
+    <div class="guide-step" data-step="2">
+      <h2 style="font-size:20px;font-weight:900;margin-bottom:8px">Come ti descrivi?</h2>
+      <p class="muted" style="margin-bottom:14px">Scegli l’opzione più vicina. Poi faremo un mini-test.</p>
+      <div id="selfChoices"></div>
+      <button class="primary full" style="margin-top:12px" onclick="guideNext()" id="selfContinue" disabled>Continua</button>
+    </div>
+
+    <div class="guide-step" data-step="3">
+      <h2 style="font-size:20px;font-weight:900;margin-bottom:8px">Mini placement test</h2>
+      <p class="muted" style="margin-bottom:12px">Rispondi con calma. Non è un esame: serve solo a capire da dove partire.</p>
+      <div id="placeQuiz"></div>
+    </div>
+
+    <div class="guide-step" data-step="4">
+      <div class="level-result">
+        <div class="muted">Il tuo livello stimato</div>
+        <div class="big" id="resultLevel">A2</div>
+        <p class="muted" id="resultDesc" style="margin-bottom:16px">—</p>
+        <div class="card" style="text-align:left">
+          <strong>Percorso consigliato</strong>
+          <p class="muted" id="resultPath" style="margin-top:6px">—</p>
+        </div>
+        <button class="primary full" style="margin-top:16px" onclick="finishGuide()">Inizia il percorso guidato</button>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
-const STORE_KEY='neura6';
+const STORE_KEY='neura7';
 const DEFAULTS={
-  level:'A2',explanationLanguage:'it',
-  backend:'/api/tutor',
-  workerBase:'',
-  apiPath:'/api/tutor',
-  apikey:'',voiceURI:'',
-  // token is never stored in plaintext — only encrypted blob
-  tokenEnc:null, // {salt,iv,ciphertext} base64
-  tokenHint:'',
+  level:'A2',explanationLanguage:'it',theme:'dark',
+  backend:'/api/tutor',workerBase:'',apiPath:'/api/tutor',
+  apikey:'',voiceURI:'',tokenEnc:null,tokenHint:'',
   xp:0,streak:0,lastActive:null,minutesToday:0,minutesDate:null,
   words:[],errors:{},stats:{sessions:0,drills:0,quizzes:0,lessons:0,listens:0},
   weekly:{},badges:{},activePath:null,lessonProgress:{},
-  mission:{lessons:0,drills:0,minutes:0,date:null},history:[],onboarded:false,goal:''
+  mission:{lessons:0,drills:0,minutes:0,date:null},history:[],
+  onboarded:false,goal:'',selfLevel:'',journeyStep:0,placementScore:0
 };
-let sessionToken=null; // plaintext token only in memory after unlock
-let sessionPassphrase=null;
 let S=loadState();
 let scenario='free talk',listening=false,recognition=null,lastReply='',lessonFocus='';
 let currentFilter='all',reviewQueue=[],reviewIndex=0,deferredInstall=null;
+let sessionToken=null,sessionPassphrase=null;
+let guideStep=0,placeIdx=0,placeScore=0,selectedGoal='',selectedSelf='';
 
 function loadState(){try{const r=localStorage.getItem(STORE_KEY);if(!r)return structuredClone(DEFAULTS);return{...structuredClone(DEFAULTS),...JSON.parse(r)}}catch{return structuredClone(DEFAULTS)}}
-function saveState(){try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){console.warn(e)}}
-
-/* ===== Secure token (AES-GCM + PBKDF2) ===== */
-function b64encode(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
-function b64decode(str){const bin=atob(str);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
-async function deriveKey(passphrase, salt){
-  const enc=new TextEncoder();
-  const base=await crypto.subtle.importKey('raw',enc.encode(passphrase),{name:'PBKDF2'},false,['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-}
-async function encryptToken(token, passphrase){
-  const salt=crypto.getRandomValues(new Uint8Array(16));
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const key=await deriveKey(passphrase, salt);
-  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(token));
-  return {salt:b64encode(salt),iv:b64encode(iv),ciphertext:b64encode(ct)};
-}
-async function decryptToken(blob, passphrase){
-  const key=await deriveKey(passphrase, b64decode(blob.salt));
-  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b64decode(blob.iv))},key,b64decode(blob.ciphertext));
-  return new TextDecoder().decode(pt);
-}
-async function unlockToken(passphrase){
-  if(!S.tokenEnc) throw new Error('Nessun token salvato');
-  sessionToken=await decryptToken(S.tokenEnc, passphrase);
-  sessionPassphrase=passphrase;
-  return true;
-}
-function lockToken(){sessionToken=null;sessionPassphrase=null}
-function getAuthHeader(){
-  if(sessionToken) return {Authorization:'Bearer '+sessionToken};
-  if(S.apikey) return {Authorization:'Bearer '+S.apikey};
-  return {};
-}
-
+function saveState(){try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){}}
 function toast(msg,ms=2200){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),ms)}
 function today(){return new Date().toISOString().slice(0,10)}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -383,420 +407,445 @@ function go(id){
 }
 document.querySelectorAll('.tabbar button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.screen)));
 
-/* ===== Lessons data ===== */
+/* Theme */
+function applyTheme(t){
+  S.theme=t==='light'?'light':'dark';
+  document.body.dataset.theme=S.theme;
+  document.getElementById('themeBtn').textContent=S.theme==='light'?'🌙':'☀';
+  document.getElementById('metaTheme').content=S.theme==='light'?'#f4f7fc':'#070b14';
+  saveState();
+}
+document.getElementById('themeBtn').onclick=()=>applyTheme(S.theme==='light'?'dark':'light');
+
+/* Crypto token (optional phone-side) */
+function b64encode(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
+function b64decode(str){const bin=atob(str);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+async function deriveKey(passphrase,salt){const enc=new TextEncoder();const base=await crypto.subtle.importKey('raw',enc.encode(passphrase),{name:'PBKDF2'},false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encryptToken(token,passphrase){const salt=crypto.getRandomValues(new Uint8Array(16));const iv=crypto.getRandomValues(new Uint8Array(12));const key=await deriveKey(passphrase,salt);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(token));return{salt:b64encode(salt),iv:b64encode(iv),ciphertext:b64encode(ct)}}
+async function decryptToken(blob,passphrase){const key=await deriveKey(passphrase,b64decode(blob.salt));const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b64decode(blob.iv))},key,b64decode(blob.ciphertext));return new TextDecoder().decode(pt)}
+async function unlockToken(passphrase){if(!S.tokenEnc)throw new Error('no');sessionToken=await decryptToken(S.tokenEnc,passphrase);sessionPassphrase=passphrase}
+function lockToken(){sessionToken=null;sessionPassphrase=null}
+function getAuthHeader(){if(sessionToken)return{Authorization:'Bearer '+sessionToken};if(S.apikey)return{Authorization:'Bearer '+S.apikey};return{}}
+
+/* Lessons */
 const lessons=[
-{id:-8,path:'grammar',tag:'BASE · A0',title:'Alfabeto e suoni',text:'Impara l’alfabeto e i suoni chiave dell’inglese.',examples:['A, B, C.','My name is Anna.','How do you spell it?'],vocab:['alphabet','spell','name','letter'],drill:['alphabet','spell','name','letter'],quiz:[['How do you ___ it?','spell','spelled','spelling',0],['My ___ is Anna.','name','named','naming',0]]},
-{id:-7,path:'grammar',tag:'BASE · A0',title:'Saluti e presentazioni',text:'Saluta e presentati in modo semplice e naturale.',examples:['Hello!','Good morning.','My name is Marco.','Nice to meet you.'],vocab:['hello','good morning','name','nice to meet you'],drill:['hello','good morning','nice to meet you','goodbye'],quiz:[['Good ___, everyone.','morning','mornings','morn',0],['My name ___ Marco.','is','are','am',0]]},
-{id:-6,path:'grammar',tag:'BASE · A0',title:'Numeri 1–20',text:'Conta e usa i numeri nelle frasi di tutti i giorni.',examples:['One, two, three.','I have two brothers.','She is ten years old.'],vocab:['one','two','three','ten','twenty'],drill:['one','two','three','ten','fifteen','twenty'],quiz:[['I have ___ brothers.','two','twos','second',0],['She is ___ years old.','ten','tens','tenth',0]]},
-{id:-5,path:'grammar',tag:'BASE · A0',title:'I pronomi',text:'I, you, he, she, it, we, they.',examples:['I am here.','You are my friend.','She is a teacher.'],vocab:['I','you','he','she','we','they'],drill:['I','you','he','she','we','they'],quiz:[['___ am here.','I','You','He',0],['___ are my friend.','You','I','She',0]]},
-{id:-4,path:'grammar',tag:'BASE · A0',title:'Il verbo essere',text:'I am, you are, he/she/it is, we are, they are.',examples:['I am a student.','You are kind.','They are at home.'],vocab:['am','are','is'],drill:['am','are','is','I am','you are'],quiz:[['I ___ a student.','am','is','are',0],['They ___ at home.','are','is','am',0]]},
-{id:-3,path:'grammar',tag:'BASE · A0',title:'Articoli a / an',text:'“a” prima di consonante, “an” prima di vocale (suono).',examples:['a book','an apple','a car','an egg'],vocab:['a','an','book','apple'],drill:['a book','an apple','a car','an egg'],quiz:[['I have ___ apple.','an','a','the',0],['She has ___ book.','a','an','the',0]]},
-{id:-2,path:'grammar',tag:'BASE · A0',title:'Plurali semplici',text:'book → books. Alcuni sono irregolari: child → children.',examples:['I have two books.','There are three cars.','One child, two children.'],vocab:['books','cars','children','people'],drill:['books','cars','children','people'],quiz:[['I have two ___.','books','book','bookes',0],['There are three ___.','cars','car','carres',0]]},
-{id:-1,path:'grammar',tag:'BASE · A0',title:'Domande semplici',text:'What, Where, Who, How.',examples:['What is your name?','Where are you from?','How are you?'],vocab:['what','where','who','how'],drill:['what','where','who','how'],quiz:[['___ is your name?','What','Where','Who',0],['___ are you from?','Where','What','Who',0]]},
-{id:0,path:'grammar',tag:'BASE · A1',title:'To be – consolidamento',text:'Frasi complete con am / is / are e forme negative.',examples:['I am from Italy.','Are you a student?','She isn’t here.'],vocab:['am','are','is','from','student'],drill:['I am from Italy','Are you a student','She is a teacher'],quiz:[['I ___ from Italy.','am','is','are',0],['___ you a student?','Are','Is','Am',0]]},
-{id:1,path:'grammar',tag:'BASE · A1',title:'Present simple',text:'Azioni abituali: I work, she works, Do you like…?',examples:['I work every day.','She lives in Rome.','Do you like coffee?'],vocab:['work','works','live','like','every day'],drill:['I work','she works','Do you like','every day'],quiz:[['She ___ in Rome.','lives','live','living',0],['___ you like coffee?','Do','Does','Are',0]]},
-{id:2,path:'grammar',tag:'A2',title:'Past simple',text:'Azioni passate regolari e irregolari.',examples:['I went to Milan yesterday.','She saw a film.','Did you call me?'],vocab:['went','saw','did','yesterday'],drill:['I went','she saw','Did you','yesterday'],quiz:[['I ___ to Milan yesterday.','went','go','goed',0],['___ you call me?','Did','Do','Does',0]]},
-{id:3,path:'travel',tag:'A2 · VIAGGI',title:'In aeroporto',text:'Check-in, sicurezza e imbarco.',examples:['I’d like to check in.','Where is gate 12?','Is this the queue for security?'],vocab:['check-in','gate','boarding pass','security'],drill:['check in','boarding pass','gate','security'],quiz:[['I’d like to ___.','check in','check out','check on',0],['Where is ___ 12?','gate','door','window',0]]},
-{id:4,path:'grammar',tag:'B1',title:'Present perfect',text:'Esperienze e risultati con have/has.',examples:['I have been to London.','Have you ever eaten sushi?','She has just arrived.'],vocab:['have','has','ever','just','already'],drill:['I have been','Have you ever','She has just'],quiz:[['I ___ been to London.','have','has','had',0],['___ you ever eaten sushi?','Have','Has','Did',0]]},
-{id:5,path:'work',tag:'B1 · LAVORO',title:'Job interview',text:'Presentati e parla della tua esperienza.',examples:['I have five years of experience.','I’m a team player.','My strengths are…'],vocab:['experience','strengths','team player','position'],drill:['experience','strengths','team player','responsible'],quiz:[['I have five years of ___.','experience','experiences','experiment',0],['I’m a team ___.','player','play','played',0]]},
-{id:6,path:'travel',tag:'B1 · HOTEL',title:'In hotel',text:'Prenotazione, check-in e richieste.',examples:['I have a reservation.','Could I have a late check-out?','Is breakfast included?'],vocab:['reservation','check-out','breakfast','included'],drill:['reservation','late check-out','breakfast included'],quiz:[['I have a ___.','reservation','reserve','reserved',0],['Is breakfast ___?','included','include','including',0]]},
-{id:7,path:'grammar',tag:'B2',title:'Conditionals',text:'Zero, first e second conditional.',examples:['If I had more time, I would travel.','If it rains, we’ll stay home.'],vocab:['if','would','were','unless'],drill:['If I had','I would','If it rains'],quiz:[['If I ___ more time, I would travel.','had','have','has',0],['If it rains, we ___ stay home.','will','would','would have',0]]},
-{id:8,path:'exam',tag:'B2 · IELTS',title:'IELTS Speaking Part 1',text:'Risposte naturali a domande personali.',examples:['I live in a small town.','In my free time I…','I’ve been learning English for…'],vocab:['free time','hometown','hobby','nowadays'],drill:['In my free time','I live in','I’ve been learning'],quiz:[['In my ___ time I read.','free','freedom','freely',0],['I’ve been learning English ___ two years.','for','since','during',0]]},
-{id:9,path:'grammar',tag:'C1',title:'Inversion & emphasis',text:'Never have I… / Not only…',examples:['Never have I seen such a thing.','Not only did she win, but she also…'],vocab:['never','not only','rarely','hardly'],drill:['Never have I','Not only did','Rarely do'],quiz:[['Never ___ I seen such a thing.','have','had','did',0],['Not only ___ she win, but…','did','does','has',0]]},
-{id:10,path:'work',tag:'C1 · BUSINESS',title:'Negoziazioni',text:'Proposte, compromessi e chiusure.',examples:['Would you be open to…?','We could meet halfway.','Let’s put that in writing.'],vocab:['open to','meet halfway','in writing','proposal'],drill:['Would you be open to','meet halfway','in writing'],quiz:[['Would you be ___ to a discount?','open','opened','opening',0],['We could meet ___.','halfway','half','middle',0]]},
-{id:11,path:'exam',tag:'C1 · ADVANCED',title:'Advanced structures',text:'Cleft sentences e passive avanzato.',examples:['It was John who called.','What I need is more time.','The project is expected to be completed…'],vocab:['it was','what I need','is expected'],drill:['It was John who','What I need is','is expected to'],quiz:[['___ was John who called.','It','He','That',0],['What I need ___ more time.','is','are','was',0]]},
-{id:12,path:'daily',tag:'A1 · QUOTIDIANO',title:'In famiglia',text:'Parlare di famiglia e routine.',examples:['I live with my parents.','My sister is a doctor.','We have dinner at eight.'],vocab:['parents','sister','brother','dinner'],drill:['parents','sister','brother','dinner'],quiz:[['I live with my ___.','parents','parent','parenting',0],['We have ___ at eight.','dinner','dinners','dine',0]]},
-{id:13,path:'daily',tag:'A2 · CIBO',title:'Al ristorante',text:'Ordinare, chiedere e pagare.',examples:['Could I have the menu, please?','I’d like a salad.','The bill, please.'],vocab:['menu','salad','bill','please'],drill:['menu','I’d like','the bill please'],quiz:[['Could I have the ___, please?','menu','menus','menued',0],['___, please.','The bill','Bill','A bill',0]]},
-{id:14,path:'daily',tag:'A2 · SALUTE',text:'Dal medico: sintomi semplici.',title:'Dal medico',examples:['I have a headache.','I’ve had a cough for three days.','It hurts here.'],vocab:['headache','cough','hurts','fever'],drill:['headache','cough','It hurts','fever'],quiz:[['I have a ___.','headache','head','heads',0],['It ___ here.','hurts','hurt','hurting',0]]},
-{id:15,path:'grammar',tag:'B1',title:'Future forms',text:'will, going to, present continuous for future.',examples:['I’ll call you later.','I’m going to study tonight.','We’re meeting at six.'],vocab:['will','going to','later','tonight'],drill:['I’ll call','going to study','We’re meeting'],quiz:[['I ___ call you later.','will','would','am',0],['I’m ___ to study tonight.','going','go','gone',0]]},
-{id:16,path:'travel',tag:'B1 · CITY',title:'Chiedere indicazioni',text:'Direzioni chiare in città.',examples:['How do I get to the station?','Go straight and turn left.','It’s next to the bank.'],vocab:['straight','turn left','next to','opposite'],drill:['Go straight','turn left','next to','opposite'],quiz:[['Go ___ and turn left.','straight','street','strait',0],['It’s ___ to the bank.','next','near','beside',0]]},
-{id:17,path:'work',tag:'B2 · EMAIL',title:'Email formali',text:'Aprire, spiegare e chiudere un’email professionale.',examples:['Dear Mr Smith,','I am writing to enquire about…','I look forward to hearing from you.'],vocab:['enquire','look forward','regarding','attached'],drill:['I am writing to','look forward to','regarding'],quiz:[['I look ___ to hearing from you.','forward','forwards','forth',0],['Please find the file ___.','attached','attach','attachment',0]]},
-{id:18,path:'exam',tag:'B2 · CAMBRIDGE',title:'Cambridge B2 speaking',text:'Confrontare foto e esprimere opinioni.',examples:['In the first picture…','Both pictures show…','I’d rather… because…'],vocab:['both','rather','whereas','similar'],drill:['In the first picture','Both pictures show','I’d rather'],quiz:[['___ pictures show people working.','Both','Either','Neither',0],['I’d ___ stay home.','rather','prefer','like',0]]}
+{id:-8,path:'grammar',tag:'A0',title:'Alfabeto e suoni',text:'Alfabeto e suoni chiave.',examples:['A, B, C.','My name is Anna.','How do you spell it?'],vocab:['alphabet','spell','name'],drill:['alphabet','spell','name'],quiz:[['How do you ___ it?','spell','spelled','spelling',0],['My ___ is Anna.','name','named','naming',0]]},
+{id:-7,path:'grammar',tag:'A0',title:'Saluti',text:'Salutare e presentarsi.',examples:['Hello!','Good morning.','Nice to meet you.'],vocab:['hello','good morning','nice to meet you'],drill:['hello','good morning','goodbye'],quiz:[['Good ___.','morning','mornings','morn',0],['My name ___ Marco.','is','are','am',0]]},
+{id:-6,path:'grammar',tag:'A0',title:'Numeri 1–20',text:'Contare fino a 20.',examples:['One, two, three.','I have two brothers.'],vocab:['one','two','ten','twenty'],drill:['one','two','ten','twenty'],quiz:[['I have ___ brothers.','two','twos','second',0],['She is ___ years old.','ten','tens','tenth',0]]},
+{id:-5,path:'grammar',tag:'A0',title:'Pronomi',text:'I, you, he, she, we, they.',examples:['I am here.','You are my friend.'],vocab:['I','you','he','she','we','they'],drill:['I','you','he','she'],quiz:[['___ am here.','I','You','He',0],['___ are my friend.','You','I','She',0]]},
+{id:-4,path:'grammar',tag:'A0',title:'Verbo essere',text:'am / is / are.',examples:['I am a student.','They are at home.'],vocab:['am','are','is'],drill:['am','are','is'],quiz:[['I ___ a student.','am','is','are',0],['They ___ at home.','are','is','am',0]]},
+{id:-3,path:'grammar',tag:'A0',title:'Articoli a/an',text:'a book, an apple.',examples:['a book','an apple'],vocab:['a','an'],drill:['a book','an apple'],quiz:[['I have ___ apple.','an','a','the',0],['She has ___ book.','a','an','the',0]]},
+{id:-2,path:'grammar',tag:'A0',title:'Plurali',text:'book → books.',examples:['two books','three cars'],vocab:['books','cars','children'],drill:['books','cars','children'],quiz:[['I have two ___.','books','book','bookes',0],['There are three ___.','cars','car','carres',0]]},
+{id:-1,path:'grammar',tag:'A0',title:'Domande base',text:'What / Where / How.',examples:['What is your name?','Where are you from?'],vocab:['what','where','how'],drill:['what','where','how'],quiz:[['___ is your name?','What','Where','Who',0],['___ are you from?','Where','What','Who',0]]},
+{id:0,path:'grammar',tag:'A1',title:'To be consolidato',text:'Frasi complete con to be.',examples:['I am from Italy.','Are you a student?'],vocab:['from','student'],drill:['I am from Italy','Are you a student'],quiz:[['I ___ from Italy.','am','is','are',0],['___ you a student?','Are','Is','Am',0]]},
+{id:1,path:'grammar',tag:'A1',title:'Present simple',text:'Azioni abituali.',examples:['I work every day.','She lives in Rome.'],vocab:['work','lives','like'],drill:['I work','she lives','Do you like'],quiz:[['She ___ in Rome.','lives','live','living',0],['___ you like coffee?','Do','Does','Are',0]]},
+{id:2,path:'grammar',tag:'A2',title:'Past simple',text:'Azioni passate.',examples:['I went to Milan.','Did you call me?'],vocab:['went','saw','did'],drill:['I went','she saw','Did you'],quiz:[['I ___ to Milan.','went','go','goed',0],['___ you call me?','Did','Do','Does',0]]},
+{id:3,path:'travel',tag:'A2',title:'In aeroporto',text:'Check-in e gate.',examples:['I’d like to check in.','Where is gate 12?'],vocab:['check-in','gate','boarding pass'],drill:['check in','gate','boarding pass'],quiz:[['I’d like to ___.','check in','check out','check on',0],['Where is ___ 12?','gate','door','window',0]]},
+{id:12,path:'daily',tag:'A1',title:'In famiglia',text:'Parlare della famiglia.',examples:['I live with my parents.','My sister is a doctor.'],vocab:['parents','sister','dinner'],drill:['parents','sister','dinner'],quiz:[['I live with my ___.','parents','parent','parenting',0],['We have ___ at eight.','dinner','dinners','dine',0]]},
+{id:13,path:'daily',tag:'A2',title:'Al ristorante',text:'Ordinare e pagare.',examples:['Could I have the menu?','The bill, please.'],vocab:['menu','salad','bill'],drill:['menu','I’d like','the bill'],quiz:[['Could I have the ___?','menu','menus','menued',0],['___, please.','The bill','Bill','A bill',0]]},
+{id:4,path:'grammar',tag:'B1',title:'Present perfect',text:'Esperienze con have/has.',examples:['I have been to London.','Have you ever…?'],vocab:['have','ever','just'],drill:['I have been','Have you ever'],quiz:[['I ___ been to London.','have','has','had',0],['___ you ever eaten sushi?','Have','Has','Did',0]]},
+{id:5,path:'work',tag:'B1',title:'Job interview',text:'Presentare esperienza.',examples:['I have five years of experience.','I’m a team player.'],vocab:['experience','strengths','team player'],drill:['experience','strengths','team player'],quiz:[['I have five years of ___.','experience','experiences','experiment',0],['I’m a team ___.','player','play','played',0]]},
+{id:6,path:'travel',tag:'B1',title:'In hotel',text:'Prenotazione e richieste.',examples:['I have a reservation.','Is breakfast included?'],vocab:['reservation','check-out','included'],drill:['reservation','breakfast included'],quiz:[['I have a ___.','reservation','reserve','reserved',0],['Is breakfast ___?','included','include','including',0]]},
+{id:15,path:'grammar',tag:'B1',title:'Future forms',text:'will / going to.',examples:['I’ll call you later.','I’m going to study.'],vocab:['will','going to'],drill:['I’ll call','going to study'],quiz:[['I ___ call you later.','will','would','am',0],['I’m ___ to study.','going','go','gone',0]]},
+{id:7,path:'grammar',tag:'B2',title:'Conditionals',text:'If I had… / If it rains…',examples:['If I had more time, I would travel.'],vocab:['if','would'],drill:['If I had','I would'],quiz:[['If I ___ more time, I would travel.','had','have','has',0],['If it rains, we ___ stay home.','will','would','would have',0]]},
+{id:8,path:'exam',tag:'B2',title:'IELTS Speaking 1',text:'Risposte personali.',examples:['I live in a small town.','In my free time…'],vocab:['free time','hometown'],drill:['In my free time','I live in'],quiz:[['In my ___ time I read.','free','freedom','freely',0],['I’ve been learning English ___ two years.','for','since','during',0]]},
+{id:17,path:'work',tag:'B2',title:'Email formali',text:'Scrivere email professionali.',examples:['I am writing to enquire…','I look forward to hearing from you.'],vocab:['enquire','look forward','regarding'],drill:['I am writing to','look forward to'],quiz:[['I look ___ to hearing from you.','forward','forwards','forth',0],['Please find the file ___.','attached','attach','attachment',0]]},
+{id:9,path:'grammar',tag:'C1',title:'Inversion',text:'Never have I…',examples:['Never have I seen such a thing.'],vocab:['never','not only'],drill:['Never have I','Not only did'],quiz:[['Never ___ I seen such a thing.','have','had','did',0],['Not only ___ she win…','did','does','has',0]]},
+{id:10,path:'work',tag:'C1',title:'Negoziazioni',text:'Proposte e compromessi.',examples:['Would you be open to…?','We could meet halfway.'],vocab:['open to','meet halfway'],drill:['Would you be open to','meet halfway'],quiz:[['Would you be ___ to a discount?','open','opened','opening',0],['We could meet ___.','halfway','half','middle',0]]},
+{id:11,path:'exam',tag:'C1',title:'Advanced structures',text:'Cleft sentences.',examples:['It was John who called.','What I need is more time.'],vocab:['it was','what I need'],drill:['It was John who','What I need is'],quiz:[['___ was John who called.','It','He','That',0],['What I need ___ more time.','is','are','was',0]]}
 ];
 
 const curriculum=[
-{id:'start',title:'Percorso da zero',level:'A0 → A2',description:'Alfabeto, saluti, numeri, pronomi, essere, articoli, plurali, domande e present simple.',steps:[-8,-7,-6,-5,-4,-3,-2,-1,0,1].flatMap(id=>[{type:'lesson',id},{type:'drill',id},{type:'quiz',id},{type:'practice',id},{type:'review',id}])},
-{id:'a2',title:'Percorso A2',level:'A2',description:'Past simple, aeroporto, cibo e vita quotidiana.',steps:[2,3,13,14].flatMap(id=>[{type:'lesson',id},{type:'drill',id},{type:'quiz',id},{type:'practice',id},{type:'review',id}])},
-{id:'b1',title:'Percorso B1',level:'B1',description:'Present perfect, futuro, lavoro, hotel e indicazioni.',steps:[4,5,6,15,16].flatMap(id=>[{type:'lesson',id},{type:'drill',id},{type:'quiz',id},{type:'practice',id},{type:'review',id}])},
-{id:'b2',title:'Percorso B2',level:'B2',description:'Condizionali, IELTS, email e Cambridge speaking.',steps:[7,8,17,18].flatMap(id=>[{type:'lesson',id},{type:'drill',id},{type:'quiz',id},{type:'practice',id},{type:'review',id}])},
-{id:'c1',title:'Percorso C1',level:'C1',description:'Inversion, business e strutture avanzate.',steps:[9,10,11].flatMap(id=>[{type:'lesson',id},{type:'drill',id},{type:'quiz',id},{type:'practice',id},{type:'review',id}])}
+{id:'start',title:'Da zero',level:'A0→A2',description:'Basi: alfabeto, saluti, numeri, essere, domande, present simple.',steps:[-8,-7,-6,-5,-4,-3,-2,-1,0,1].flatMap(id=>[{type:'lesson',id},{type:'drill',id},{type:'quiz',id},{type:'practice',id},{type:'review',id}])},
+{id:'a2',title:'Elementare+',level:'A2',description:'Past simple, viaggi e vita quotidiana.',steps:[2,3,12,13].flatMap(id=>[{type:'lesson',id},{type:'drill',id},{type:'quiz',id},{type:'practice',id},{type:'review',id}])},
+{id:'b1',title:'Intermedio',level:'B1',description:'Present perfect, futuro, lavoro e hotel.',steps:[4,5,6,15].flatMap(id=>[{type:'lesson',id},{type:'drill',id},{type:'quiz',id},{type:'practice',id},{type:'review',id}])},
+{id:'b2',title:'Intermedio+',level:'B2',description:'Condizionali, IELTS e email.',steps:[7,8,17].flatMap(id=>[{type:'lesson',id},{type:'drill',id},{type:'quiz',id},{type:'practice',id},{type:'review',id}])},
+{id:'c1',title:'Avanzato',level:'C1',description:'Inversion, business e strutture avanzate.',steps:[9,10,11].flatMap(id=>[{type:'lesson',id},{type:'drill',id},{type:'quiz',id},{type:'practice',id},{type:'review',id}])}
 ];
+
+const LEVEL_TO_PATH={A0:'start',A1:'start',A2:'a2',B1:'b1',B2:'b2',C1:'c1'};
+const LEVEL_DESC={
+  A0:'Parti dalle basi assolute: suoni, saluti, numeri.',
+  A1:'Conosci qualche parola. Consolidiamo le strutture semplici.',
+  A2:'Gestisci frasi quotidiane. Passiamo a passato e viaggi.',
+  B1:'Conversazione base ok. Approfondiamo esperienze e lavoro.',
+  B2:'Sei intermedio solido. Affiniamo precisione e formalità.',
+  C1:'Livello avanzato: sfumature, emphasis e negoziazione.'
+};
 
 const SCENARIOS=[
 {id:'free talk',label:'Free talk'},{id:'airport check-in',label:'Aeroporto'},{id:'hotel reception',label:'Hotel'},
-{id:'restaurant',label:'Ristorante'},{id:'job interview',label:'Colloquio'},{id:'business meeting',label:'Riunione'},
-{id:'IELTS speaking',label:'IELTS'},{id:'shopping',label:'Shopping'},{id:'asking directions',label:'Indicazioni'},
-{id:'pharmacy',label:'Farmacia'},{id:'taxi',label:'Taxi'},{id:'doctor',label:'Medico'},{id:'train station',label:'Stazione'}
+{id:'restaurant',label:'Ristorante'},{id:'job interview',label:'Colloquio'},{id:'IELTS speaking',label:'IELTS'},
+{id:'shopping',label:'Shopping'},{id:'asking directions',label:'Indicazioni'},{id:'doctor',label:'Medico'}
 ];
-
-const BADGES=[
-{id:'first_lesson',ico:'📘',title:'Prima lezione',desc:'Completa 1 lezione'},
-{id:'streak_3',ico:'🔥',title:'3 giorni',desc:'Streak di 3 giorni'},
-{id:'streak_7',ico:'⚡',title:'7 giorni',desc:'Streak di 7 giorni'},
-{id:'streak_30',ico:'👑',title:'30 giorni',desc:'Streak di 30 giorni'},
-{id:'words_20',ico:'🗂',title:'20 parole',desc:'Salva 20 parole'},
-{id:'words_50',ico:'📚',title:'50 parole',desc:'Salva 50 parole'},
-{id:'drills_10',ico:'🎯',title:'10 drill',desc:'Completa 10 drill'},
-{id:'xp_100',ico:'⭐',title:'100 XP',desc:'Raggiungi 100 XP'},
-{id:'xp_500',ico:'💎',title:'500 XP',desc:'Raggiungi 500 XP'},
-{id:'tutor_5',ico:'💬',title:'Conversatore',desc:'5 sessioni tutor'},
-{id:'listen_5',ico:'🎧',title:'Orecchio fine',desc:'5 sessioni ascolto'}
-];
-
 const openers={
-'free talk':"Hi! I’m your English tutor. What would you like to talk about today?",
+'free talk':"Hi! I’m NEURA, your guide. What would you like to practise today?",
 'airport check-in':"Good morning, welcome to check-in. How can I help you?",
-'hotel reception':"Good evening, welcome to the Grand Aurora Hotel. How can I help you?",
-'restaurant':"Good evening! Welcome to Aurora Restaurant. How can I help you?",
-'job interview':"Let’s practice a job interview. Tell me about your experience.",
-'business meeting':"Let’s simulate a business meeting. Please present your project briefly.",
-'IELTS speaking':"IELTS Speaking Part 1. Please introduce yourself and tell me where you live.",
+'hotel reception':"Good evening, welcome to the hotel. How can I help you?",
+'restaurant':"Good evening! Welcome. How can I help you?",
+'job interview':"Let’s practise a job interview. Tell me about your experience.",
+'IELTS speaking':"IELTS Speaking Part 1. Please introduce yourself.",
 'shopping':"Hello, welcome to the store. How can I help you?",
 'asking directions':"Hello. Do you need help finding somewhere?",
-'pharmacy':"Hello, welcome to the pharmacy. How can I help you?",
-'taxi':"Good afternoon, this is City Taxi. Where would you like to go?",
-'doctor':"Good morning. What seems to be the problem today?",
-'train station':"Good morning! I’m a traveler. Can you help me with train information?"
+'doctor':"Good morning. What seems to be the problem today?"
 };
+const BADGES=[
+{id:'first_lesson',ico:'📘',title:'Prima lezione',desc:'1 lezione'},
+{id:'streak_3',ico:'🔥',title:'3 giorni',desc:'Streak 3'},
+{id:'streak_7',ico:'⚡',title:'7 giorni',desc:'Streak 7'},
+{id:'words_20',ico:'🗂',title:'20 parole',desc:'20 parole'},
+{id:'drills_10',ico:'🎯',title:'10 drill',desc:'10 drill'},
+{id:'xp_100',ico:'⭐',title:'100 XP',desc:'100 XP'},
+{id:'tutor_5',ico:'💬',title:'Conversatore',desc:'5 sessioni'},
+{id:'path_done',ico:'🏆',title:'Percorso',desc:'Completa un path'}
+];
 
-/* ===== XP / streak / mission ===== */
+const GOALS=[
+{id:'travel',label:'Viaggiare con sicurezza',desc:'Aeroporti, hotel, ristoranti'},
+{id:'work',label:'Lavoro e carriera',desc:'Colloqui, email, riunioni'},
+{id:'exam',label:'Esami (IELTS/Cambridge)',desc:'Speaking e strutture'},
+{id:'daily',label:'Uso quotidiano',desc:'Famiglia, città, conversazione'},
+{id:'foundation',label:'Partire da zero',desc:'Basi solide A0–A2'}
+];
+const SELF_LEVELS=[
+{id:'A0',label:'Non so quasi nulla',desc:'Parto da zero'},
+{id:'A1',label:'Conosco parole e saluti',desc:'Frasi molto semplici'},
+{id:'A2',label:'Capisco il quotidiano base',desc:'Presente e frasi corte'},
+{id:'B1',label:'Mi difendo in conversazione',desc:'Passato e esperienze'},
+{id:'B2',label:'Sono abbastanza fluente',desc:'Argomenti vari con qualche errore'},
+{id:'C1',label:'Sono avanzato',desc:'Voglio precisione e stile'}
+];
+const PLACE_Q=[
+{q:'“I ___ a student.”',opts:['am','is','are'],ok:0,w:1},
+{q:'“She ___ in Rome.” (abitualmente)',opts:['live','lives','living'],ok:1,w:1},
+{q:'“I ___ to Milan yesterday.”',opts:['go','went','gone'],ok:1,w:2},
+{q:'“___ you ever been to London?”',opts:['Did','Have','Do'],ok:1,w:2},
+{q:'“If I ___ more time, I would travel.”',opts:['have','had','has'],ok:1,w:3},
+{q:'“Never ___ I seen such a thing.”',opts:['have','did','had'],ok:0,w:3}
+];
+
+/* XP */
 function addXP(n){S.xp+=n;checkBadges();saveState();renderHome()}
-function bumpMinutes(mins=1){
-  const d=today();
-  if(S.minutesDate!==d){S.minutesToday=0;S.minutesDate=d}
-  S.minutesToday+=mins;S.weekly[d]=(S.weekly[d]||0)+mins;
-  if(S.mission.date!==d)S.mission={lessons:0,drills:0,minutes:0,date:d};
-  S.mission.minutes+=mins;updateStreak();saveState();
+function bumpMinutes(mins=1){const d=today();if(S.minutesDate!==d){S.minutesToday=0;S.minutesDate=d}S.minutesToday+=mins;S.weekly[d]=(S.weekly[d]||0)+mins;if(S.mission.date!==d)S.mission={lessons:0,drills:0,minutes:0,date:d};S.mission.minutes+=mins;updateStreak();saveState()}
+function updateStreak(){const d=today();if(S.lastActive===d)return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.toISOString().slice(0,10);if(S.lastActive===ys)S.streak+=1;else if(S.lastActive!==d)S.streak=1;S.lastActive=d;checkBadges();saveState()}
+function checkBadges(){const u=id=>{if(!S.badges[id]){S.badges[id]=true;toast('Badge! 🏅')}};if(S.stats.lessons>=1)u('first_lesson');if(S.streak>=3)u('streak_3');if(S.streak>=7)u('streak_7');if(S.words.length>=20)u('words_20');if(S.stats.drills>=10)u('drills_10');if(S.xp>=100)u('xp_100');if(S.stats.sessions>=5)u('tutor_5')}
+
+/* Journey */
+function pathForLevel(lv){return LEVEL_TO_PATH[lv]||'start'}
+function currentPath(){return curriculum.find(p=>p.id===(S.activePath?.id||pathForLevel(S.level)))}
+function pathProgressPct(p){if(!p)return 0;const done=p.steps.filter(s=>S.lessonProgress[s.id]?.done).length;return Math.round((done/Math.max(1,p.steps.length))*100)}
+function nextJourneyAction(){
+  if(!S.activePath){const id=pathForLevel(S.level);S.activePath={id,step:0};saveState()}
+  const p=currentPath();if(!p)return null;
+  let step=S.activePath.step||0;
+  while(step<p.steps.length){
+    const s=p.steps[step];
+    if(s.type==='lesson'||s.type==='drill'||s.type==='quiz'){
+      if(!S.lessonProgress[s.id]?.done || s.type!=='lesson') return {path:p,step,item:s};
+      // lesson done: still may need drill/quiz in sequence — trust step index
+    }
+    if(s.type==='practice'||s.type==='review') return {path:p,step,item:s};
+    step++;
+  }
+  return {path:p,step:p.steps.length,item:null,done:true};
 }
-function updateStreak(){
-  const d=today();if(S.lastActive===d)return;
-  const y=new Date();y.setDate(y.getDate()-1);
-  const ys=y.toISOString().slice(0,10);
-  if(S.lastActive===ys)S.streak+=1;else if(S.lastActive!==d)S.streak=1;
-  S.lastActive=d;checkBadges();saveState();
+function continueJourney(){
+  const n=nextJourneyAction();
+  if(!n||n.done){
+    toast('Percorso completato! 🏆');S.badges.path_done=true;addXP(50);
+    // advance to next curriculum if possible
+    const order=['start','a2','b1','b2','c1'];
+    const i=order.indexOf(S.activePath?.id);
+    if(i>=0&&i<order.length-1){S.activePath={id:order[i+1],step:0};S.level=['A2','A2','B1','B2','C1'][i+1]||S.level;saveState();toast('Nuovo percorso: '+order[i+1]);continueJourney()}
+    return;
+  }
+  S.activePath.step=n.step;saveState();
+  const lesson=lessons.find(l=>l.id===n.item.id);
+  if(n.item.type==='lesson')openLesson(n.item.id);
+  else if(n.item.type==='drill')startLessonDrill(n.item.id);
+  else if(n.item.type==='quiz')startLessonQuiz(n.item.id);
+  else if(n.item.type==='practice'){lessonFocus=lesson?.title||'';go('tutor');addBot(`Guided practice: ${lesson?.title||''}. Try: ${(lesson?.vocab||[]).slice(0,3).join(', ')}.`);toast('Pratica col tutor, poi torna e continua')}
+  else if(n.item.type==='review'){(lesson?.vocab||[]).forEach(w=>ensureWord(w,''));go('vocab');startReview()}
 }
-function checkBadges(){
-  const unlock=id=>{if(!S.badges[id]){S.badges[id]=true;toast('Badge sbloccato! 🏅')}};
-  if(S.stats.lessons>=1)unlock('first_lesson');
-  if(S.streak>=3)unlock('streak_3');if(S.streak>=7)unlock('streak_7');if(S.streak>=30)unlock('streak_30');
-  if(S.words.length>=20)unlock('words_20');if(S.words.length>=50)unlock('words_50');
-  if(S.stats.drills>=10)unlock('drills_10');
-  if(S.xp>=100)unlock('xp_100');if(S.xp>=500)unlock('xp_500');
-  if(S.stats.sessions>=5)unlock('tutor_5');
-  if(S.stats.listens>=5)unlock('listen_5');
+function advancePath(){if(!S.activePath)return;S.activePath.step=(S.activePath.step||0)+1;saveState();setTimeout(continueJourney,400)}
+
+/* Guide / onboarding */
+function showGuide(){document.getElementById('guideOverlay').style.display='block';guideStep=0;placeIdx=0;placeScore=0;selectedGoal='';selectedSelf='';renderGuideStep()}
+function restartGuide(){S.onboarded=false;saveState();showGuide()}
+function renderGuideStep(){
+  document.querySelectorAll('.guide-step').forEach((el,i)=>el.classList.toggle('active',i===guideStep));
+  document.querySelectorAll('#guideProg span').forEach((s,i)=>s.classList.toggle('on',i<=guideStep));
+  if(guideStep===1){
+    document.getElementById('goalChoices').innerHTML=GOALS.map(g=>`<div class="choice ${selectedGoal===g.id?'selected':''}" onclick="selectGoal('${g.id}')"><strong>${g.label}</strong><div class="muted">${g.desc}</div></div>`).join('');
+    document.getElementById('goalContinue').disabled=!selectedGoal;
+  }
+  if(guideStep===2){
+    document.getElementById('selfChoices').innerHTML=SELF_LEVELS.map(g=>`<div class="choice ${selectedSelf===g.id?'selected':''}" onclick="selectSelf('${g.id}')"><strong>${g.label}</strong><div class="muted">${g.desc}</div></div>`).join('');
+    document.getElementById('selfContinue').disabled=!selectedSelf;
+  }
+  if(guideStep===3)renderPlaceQ();
+  if(guideStep===4)computeResult();
+}
+function selectGoal(id){selectedGoal=id;renderGuideStep()}
+function selectSelf(id){selectedSelf=id;renderGuideStep()}
+function guideNext(){
+  if(guideStep===1&&!selectedGoal)return;
+  if(guideStep===2&&!selectedSelf)return;
+  guideStep++;renderGuideStep();
+}
+function renderPlaceQ(){
+  const box=document.getElementById('placeQuiz');
+  if(placeIdx>=PLACE_Q.length){guideStep=4;renderGuideStep();return}
+  const q=PLACE_Q[placeIdx];
+  box.innerHTML=`<div class="muted">Domanda ${placeIdx+1}/${PLACE_Q.length}</div><h3 style="margin:10px 0;font-size:18px">${escapeHtml(q.q)}</h3><div id="pqOpts"></div>`;
+  const opts=document.getElementById('pqOpts');
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=o;
+    b.onclick=()=>{
+      if(i===q.ok)placeScore+=q.w;
+      opts.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q.ok)x.classList.add('correct');if(j===i&&i!==q.ok)x.classList.add('wrong')});
+      setTimeout(()=>{placeIdx++;renderPlaceQ()},700);
+    };
+    opts.appendChild(b);
+  });
+}
+function computeResult(){
+  // combine self + quiz
+  const selfMap={A0:0,A1:1,A2:2,B1:3,B2:4,C1:5};
+  const levels=['A0','A1','A2','B1','B2','C1'];
+  let fromSelf=selfMap[selectedSelf]||0;
+  let fromQuiz=0;
+  if(placeScore<=2)fromQuiz=0;
+  else if(placeScore<=4)fromQuiz=1;
+  else if(placeScore<=6)fromQuiz=2;
+  else if(placeScore<=8)fromQuiz=3;
+  else if(placeScore<=10)fromQuiz=4;
+  else fromQuiz=5;
+  const idx=Math.round((fromSelf*0.45+fromQuiz*0.55));
+  const level=levels[Math.max(0,Math.min(5,idx))];
+  S.level=level;S.selfLevel=selectedSelf;S.goal=selectedGoal;S.placementScore=placeScore;
+  document.getElementById('resultLevel').textContent=level;
+  document.getElementById('resultDesc').textContent=LEVEL_DESC[level]||'';
+  const path=curriculum.find(p=>p.id===pathForLevel(level));
+  document.getElementById('resultPath').textContent=path?`${path.title} — ${path.description}`:'Percorso personalizzato';
+}
+function finishGuide(){
+  S.onboarded=true;
+  S.activePath={id:pathForLevel(S.level),step:0};
+  S.journeyStep=0;
+  document.getElementById('levelSelect').value=S.level;
+  document.getElementById('levelChip').textContent=S.level;
+  saveState();
+  document.getElementById('guideOverlay').style.display='none';
+  go('home');
+  toast('Percorso pronto. Iniziamo!');
+  setTimeout(continueJourney,600);
 }
 
-/* ===== Home ===== */
+/* Home */
 function renderHome(){
   document.getElementById('streakVal').textContent=S.streak;
   document.getElementById('xpVal').textContent=S.xp;
   document.getElementById('minVal').textContent=S.minutesToday||0;
-  document.getElementById('dueVal').textContent=S.words.filter(w=>w.due<=today()).length;
-  document.getElementById('levelChip').textContent=S.level;
-  const d=today();
-  if(S.mission.date!==d)S.mission={lessons:0,drills:0,minutes:0,date:d};
-  const m=S.mission;
-  const done=Math.min(1,m.lessons)+Math.min(1,m.drills)+Math.min(1,m.minutes/5);
-  const pct=Math.round((done/3)*100);
-  document.getElementById('missionBar').style.width=pct+'%';
-  document.getElementById('missionStatus').textContent=pct>=100?'Completata ✓':pct+'%';
-  document.getElementById('missionText').textContent=`Lezioni ${Math.min(1,m.lessons)}/1 · Drill ${Math.min(1,m.drills)}/1 · Minuti ${Math.min(5,m.minutes)}/5`;
-  const bars=document.getElementById('weeklyBars');bars.innerHTML='';
-  let total=0;
-  for(let i=6;i>=0;i--){
-    const dt=new Date();dt.setDate(dt.getDate()-i);
-    const day=dt.toISOString().slice(0,10);
-    const mins=S.weekly[day]||0;total+=mins;
-    const h=Math.min(40,mins*3+4);
-    const div=document.createElement('div');
-    div.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;gap:4px';
-    div.innerHTML=`<div style="width:100%;height:40px;display:flex;align-items:flex-end"><div style="width:100%;height:${h}px;background:linear-gradient(180deg,var(--neon),var(--violet));border-radius:4px;opacity:${mins?1:.25}"></div></div><span style="font-size:9px;color:var(--muted)">${day.slice(8)}</span>`;
-    bars.appendChild(div);
+  document.getElementById('levelChip').textContent=S.level||'—';
+  const p=currentPath();
+  const pct=pathProgressPct(p);
+  document.getElementById('pathPct').textContent=pct+'%';
+
+  const n=nextJourneyAction();
+  const heroTitle=document.getElementById('heroTitle');
+  const heroSub=document.getElementById('heroSub');
+  if(!S.onboarded){heroTitle.textContent='Inizia la guida';heroSub.textContent='Valutiamo il tuo livello in 2 minuti.';document.getElementById('heroCta').textContent='Parti →';document.getElementById('heroCta').onclick=showGuide}
+  else if(n?.done){heroTitle.textContent='Percorso completato';heroSub.textContent='Puoi passare al livello successivo o praticare liberamente.';document.getElementById('heroCta').textContent='Avanti →';document.getElementById('heroCta').onclick=continueJourney}
+  else{
+    const lesson=lessons.find(l=>l.id===n?.item?.id);
+    const typeLabel={lesson:'Lezione',drill:'Drill',quiz:'Quiz',practice:'Pratica',review:'Ripasso'}[n?.item?.type]||'Passo';
+    heroTitle.textContent=`Prossimo: ${typeLabel}`;
+    heroSub.textContent=lesson?`${lesson.title} · ${p?.title||''}`:(p?.title||'Continua');
+    document.getElementById('heroCta').textContent='Continua →';
+    document.getElementById('heroCta').onclick=continueJourney;
   }
-  document.getElementById('weeklySummary').textContent=`Questa settimana: ${total} minuti di pratica.`;
+
+  const tips={
+    travel:'Obiettivo viaggi: punteremo su aeroporto, hotel e indicazioni.',
+    work:'Obiettivo lavoro: colloqui, email e riunioni.',
+    exam:'Obiettivo esami: speaking e strutture precise.',
+    daily:'Obiettivo quotidiano: conversazione e situazioni reali.',
+    foundation:'Obiettivo basi: costruire fondamenta solide.'
+  };
+  document.getElementById('companionText').textContent=
+    !S.onboarded?'Facciamo la guida iniziale: capisco il tuo livello e preparo il percorso.':
+    (tips[S.goal]||'Segui il prossimo passo. Io resto con te lezione dopo lezione.')+` Livello ${S.level}.`;
+
+  const d=today();if(S.mission.date!==d)S.mission={lessons:0,drills:0,minutes:0,date:d};
+  const m=S.mission;const done=Math.min(1,m.lessons)+Math.min(1,m.drills)+Math.min(1,m.minutes/5);
+  const mp=Math.round((done/3)*100);
+  document.getElementById('missionBar').style.width=mp+'%';
+  document.getElementById('missionStatus').textContent=mp>=100?'Fatta ✓':mp+'%';
+  document.getElementById('missionText').textContent=`Lezione ${Math.min(1,m.lessons)}/1 · Drill ${Math.min(1,m.drills)}/1 · Min ${Math.min(5,m.minutes)}/5`;
+
+  const bars=document.getElementById('weeklyBars');bars.innerHTML='';let total=0;
+  for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const day=dt.toISOString().slice(0,10);const mins=S.weekly[day]||0;total+=mins;const h=Math.min(36,mins*2.5+4);
+    const div=document.createElement('div');div.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;gap:4px';
+    div.innerHTML=`<div style="width:100%;height:36px;display:flex;align-items:flex-end"><div style="width:100%;height:${h}px;background:var(--grad);border-radius:5px;opacity:${mins?1:.2}"></div></div><span style="font-size:9px;color:var(--muted)">${day.slice(8)}</span>`;bars.appendChild(div)}
+  document.getElementById('weeklySummary').textContent=`Questa settimana: ${total} min.`;
   document.getElementById('badges').innerHTML=BADGES.map(b=>`<div class="badge-card ${S.badges[b.id]?'':'locked'}"><div class="ico">${b.ico}</div><strong>${b.title}</strong><div class="muted">${b.desc}</div></div>`).join('');
-  const errs=Object.entries(S.errors).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  document.getElementById('errorHistory').innerHTML=errs.length?errs.map(([e,c])=>`<div style="margin:4px 0"><span class="chip" style="margin-right:6px">${c}×</span>${escapeHtml(e)}</div>`).join(''):'Nessun errore ancora. Continua a praticare!';
+  const errs=Object.entries(S.errors).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('errorHistory').innerHTML=errs.length?errs.map(([e,c])=>`<div style="margin:4px 0"><span class="chip" style="margin-right:6px">${c}×</span>${escapeHtml(e)}</div>`).join(''):'Nessun errore ancora.';
 }
 
-/* ===== Tutor ===== */
+/* Tutor (same core as before, condensed) */
 function renderScenarios(){
   const el=document.getElementById('scenarios');
   el.innerHTML=SCENARIOS.map(s=>`<button class="scenario ${s.id===scenario?'active':''}" data-id="${s.id}">${s.label}</button>`).join('');
-  el.querySelectorAll('.scenario').forEach(btn=>btn.addEventListener('click',()=>{
-    scenario=btn.dataset.id;renderScenarios();addBot(openers[scenario]||openers['free talk']);
-  }));
+  el.querySelectorAll('.scenario').forEach(btn=>btn.addEventListener('click',()=>{scenario=btn.dataset.id;renderScenarios();addBot(openers[scenario]||openers['free talk'])}));
 }
-function addUser(text){const d=document.createElement('div');d.className='bubble user';d.textContent=text;document.getElementById('chat').appendChild(d);scrollChat()}
+function addUser(t){const d=document.createElement('div');d.className='bubble user';d.textContent=t;document.getElementById('chat').appendChild(d);scrollChat()}
 function addBot(text,meta={}){
   lastReply=text;const d=document.createElement('div');d.className='bubble bot';
   let html=escapeHtml(text);
   if(meta.corrected&&meta.corrected!==text)html+=`<div class="meta">Corretto: <em>${escapeHtml(meta.corrected)}</em></div>`;
-  if(meta.explanation)html+=`<div class="explanation">${escapeHtml(meta.explanation)} <button class="ghost srs-btn" style="margin-top:6px" onclick="copyText(\`${String(meta.explanation).replace(/`/g,'')}\`)">Copia</button></div>`;
+  if(meta.explanation)html+=`<div class="explanation">${escapeHtml(meta.explanation)}</div>`;
   if(meta.tip)html+=`<div class="tip-box">💡 ${escapeHtml(meta.tip)}</div>`;
-  if(meta.scores){
-    const pills=['grammar','fluency','pronunciation'].map(k=>{
-      if(meta.scores[k]==null)return'';const v=meta.scores[k];const cls=v>=80?'high':v>=55?'mid':'low';
-      return`<span class="score-pill ${cls}">${k.slice(0,4)} ${v}</span>`;
-    }).join('');
-    if(pills)html+=`<div class="scores">${pills}</div>`;
-  }
-  d.innerHTML=html;document.getElementById('chat').appendChild(d);scrollChat();
-  if(S.voiceURI!=='off')speak(text);
+  if(meta.scores){const pills=['grammar','fluency','pronunciation'].map(k=>{if(meta.scores[k]==null)return'';const v=meta.scores[k];const cls=v>=80?'high':v>=55?'mid':'low';return`<span class="score-pill ${cls}">${k.slice(0,4)} ${v}</span>`}).join('');if(pills)html+=`<div class="scores">${pills}</div>`}
+  d.innerHTML=html;document.getElementById('chat').appendChild(d);scrollChat();if(S.voiceURI!=='off')speak(text);
 }
 function scrollChat(){const c=document.getElementById('chat');c.scrollTop=c.scrollHeight}
-function copyText(t){navigator.clipboard?.writeText(t).then(()=>toast('Copiato')).catch(()=>toast('Copia non riuscita'))}
-function clearChat(){document.getElementById('chat').innerHTML='';S.history=[];saveState();addBot(openers[scenario]||openers['free talk'])}
+function clearChat(){document.getElementById('chat').innerHTML='';S.history=[];saveState();addBot(openers[scenario])}
 function repeatLast(){if(lastReply)speak(lastReply)}
-function suggestStarter(){
-  const tips={
-    'free talk':'I think that… / In my opinion… / Today I want to talk about…',
-    'airport check-in':'I’d like to check in, please. / I have one suitcase.',
-    'hotel reception':'I have a reservation under the name… / Could I have a late check-out?',
-    'restaurant':'Could I see the menu, please? / I’d like the…',
-    'job interview':'I have experience in… / My strengths are…',
-    'IELTS speaking':'I live in… / In my free time I usually…'
-  };
-  addBot(tips[scenario]||tips['free talk'],{explanation:S.explanationLanguage==='it'?'Usa queste aperture e completa con le tue informazioni.':'Use these starters and complete with your own details.'});
-}
-function speak(text){
-  if(!window.speechSynthesis)return;speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=0.92;
-  const voices=speechSynthesis.getVoices();
-  const preferred=voices.find(v=>v.voiceURI===S.voiceURI)||voices.find(v=>/en-GB|en-US/i.test(v.lang)&&/female|samantha|google/i.test(v.name))||voices.find(v=>/en/i.test(v.lang));
-  if(preferred)u.voice=preferred;speechSynthesis.speak(u);
-}
-function getFocus(){
-  const errors=Object.entries(S.errors).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
-  return{lesson:lessonFocus,errors,vocabulary:S.words.slice(-8).map(w=>w.en),goal:S.goal||''};
-}
+function suggestStarter(){addBot('Try: “I think that…” / “In my opinion…” / “Today I want to talk about…”',{explanation:S.explanationLanguage==='it'?'Usa queste aperture e completa.':'Use these starters.'})}
+function speak(text){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=0.92;const voices=speechSynthesis.getVoices();const p=voices.find(v=>v.voiceURI===S.voiceURI)||voices.find(v=>/en/i.test(v.lang));if(p)u.voice=p;speechSynthesis.speak(u)}
+function getFocus(){const errors=Object.entries(S.errors).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);return{lesson:lessonFocus,errors,vocabulary:S.words.slice(-8).map(w=>w.en),goal:S.goal||''}}
 async function reply(){
   const textEl=document.getElementById('text');const msg=(textEl.value||'').trim();if(!msg)return;
   textEl.value='';addUser(msg);S.history.push({role:'user',content:msg});if(S.history.length>18)S.history=S.history.slice(-18);
-  setStatus('Il tutor sta pensando…');document.getElementById('send').disabled=true;
+  document.getElementById('status').textContent='Sto pensando…';document.getElementById('send').disabled=true;
   try{
     let result;
-    if(S.backend && (sessionToken || S.apikey || !S.tokenEnc)) result=await askServer(msg);
-    else if(S.apikey) result=await askDirect(msg);
-    else if(S.tokenEnc && !sessionToken) throw new Error('Sblocca il token in Preferenze');
+    if(S.backend&&(sessionToken||S.apikey||!S.tokenEnc))result=await askServer(msg);
+    else if(S.apikey)result=await askDirect(msg);
+    else if(S.tokenEnc&&!sessionToken)throw new Error('Sblocca il token in Preferenze');
     else result=offlineReply(msg);
     addBot(result.reply||'…',{corrected:result.corrected,explanation:result.explanation,tip:result.tip,scores:result.scores});
     if(result.corrected&&result.corrected.toLowerCase()!==msg.toLowerCase())trackError(msg);
-    S.history.push({role:'assistant',content:result.reply||''});
-    S.stats.sessions=(S.stats.sessions||0)+1;bumpMinutes(1);addXP(5);checkBadges();saveState();
-  }catch(err){console.error(err);addBot(offlineReply(msg).reply);setStatus('Modalità offline (errore di rete).')}
-  finally{document.getElementById('send').disabled=false;setStatus('')}
+    S.history.push({role:'assistant',content:result.reply||''});S.stats.sessions++;bumpMinutes(1);addXP(5);saveState();
+  }catch(err){addBot(offlineReply(msg).reply);document.getElementById('status').textContent=err.message||'Offline'}
+  finally{document.getElementById('send').disabled=false;document.getElementById('status').textContent=''}
 }
 async function askServer(message){
-  const url=(S.backend||'').replace(/\/$/,'');
-  if(!url) throw new Error('Backend non configurato');
-  if(S.tokenEnc && !sessionToken){
-    throw new Error('Token cifrato presente: sbloccalo in Preferenze con la passphrase');
-  }
-  const headers=Object.assign({'Content-Type':'application/json'}, getAuthHeader());
-  const payload={
-    message, scenario, level:S.level,
-    explanationLanguage:S.explanationLanguage,
-    history:S.history.slice(-12),
-    focus:getFocus(),
-    // alias comuni per worker Vortex / OpenAI-compat
-    messages:[...S.history.slice(-12).map(h=>({role:h.role,content:h.content})),{role:'user',content:message}],
-    input:message
-  };
-  const res=await fetch(url,{method:'POST',headers,body:JSON.stringify(payload)});
+  const url=(S.backend||'/api/tutor').replace(/\/$/,'');
+  if(S.tokenEnc&&!sessionToken)throw new Error('Sblocca il token');
+  const headers=Object.assign({'Content-Type':'application/json'},getAuthHeader());
+  const res=await fetch(url,{method:'POST',headers,body:JSON.stringify({message,scenario,level:S.level,explanationLanguage:S.explanationLanguage,history:S.history.slice(-12),focus:getFocus(),messages:[...S.history.slice(-12),{role:'user',content:message}]})});
   const raw=await res.json().catch(()=>({}));
-  if(!res.ok){
-    const msg=(raw.error&&raw.error.message)||raw.error||raw.message||res.statusText;
-    throw new Error(msg);
-  }
-  // Normalizza formati risposta (NEURA / Vortex / OpenAI-like)
-  if(raw.reply || raw.corrected || raw.scores) return raw;
-  if(raw.data && (raw.data.reply || raw.data.message)){
-    const d=raw.data;
-    return {reply:d.reply||d.message||d.content||'', corrected:d.corrected||message, explanation:d.explanation||'', tip:d.tip||'', scores:d.scores||{}};
-  }
-  if(raw.choices && raw.choices[0]){
-    const content=raw.choices[0].message?.content || raw.choices[0].text || '';
-    try{const parsed=JSON.parse(content); if(parsed.reply) return parsed;}catch{}
-    return {reply:content, corrected:message, explanation:'', tip:'', scores:{}};
-  }
-  if(raw.message || raw.content || raw.response){
-    return {reply:raw.message||raw.content||raw.response, corrected:message, explanation:raw.explanation||'', tip:raw.tip||'', scores:raw.scores||{}};
-  }
-  return raw;
+  if(!res.ok)throw new Error((raw.error&&raw.error.message)||raw.error||res.statusText);
+  if(raw.reply||raw.scores)return raw;
+  if(raw.data)return{reply:raw.data.reply||raw.data.message||'',corrected:raw.data.corrected||message,explanation:raw.data.explanation||'',tip:raw.data.tip||'',scores:raw.data.scores||{}};
+  if(raw.choices?.[0]){const c=raw.choices[0].message?.content||'';try{return JSON.parse(c)}catch{return{reply:c,corrected:message}}}
+  return{reply:raw.message||raw.content||raw.response||JSON.stringify(raw),corrected:message};
 }
 async function askDirect(message){
-  const system=`You are NEURA, a warm English tutor for Italian speakers. Level: ${S.level}. Scenario: ${scenario}.
-Reply in natural English. If student writes Italian, encourage English.
-Return ONLY JSON: {"reply":"...","corrected":"...","explanation":"in ${S.explanationLanguage==='it'?'Italian':'English'}","tip":"...","scores":{"grammar":0,"fluency":0,"pronunciation":0}}`;
-  const res=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${S.apikey}`,'HTTP-Referer':location.origin,'X-Title':'NEURA 6'},body:JSON.stringify({model:'openai/gpt-4o-mini',messages:[{role:'system',content:system},...S.history.slice(-8),{role:'user',content:message}],temperature:0.55,response_format:{type:'json_object'}})});
+  const system=`You are NEURA. Level ${S.level}. Scenario ${scenario}. JSON: {"reply":"","corrected":"","explanation":"in ${S.explanationLanguage==='it'?'Italian':'English'}","tip":"","scores":{"grammar":0,"fluency":0,"pronunciation":0}}`;
+  const res=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${S.apikey}`,'HTTP-Referer':location.origin},body:JSON.stringify({model:'openai/gpt-4o-mini',messages:[{role:'system',content:system},...S.history.slice(-8),{role:'user',content:message}],response_format:{type:'json_object'}})});
   if(!res.ok)throw new Error('OpenRouter '+res.status);
   const data=await res.json();return JSON.parse(data.choices?.[0]?.message?.content||'{}');
 }
-function offlineReply(msg){
-  const lower=msg.toLowerCase();
-  let reply="That’s interesting! Can you tell me more in English?",explanation=S.explanationLanguage==='it'?'Prova una frase completa: “I think that…”':'Try a full sentence: “I think that…”';
-  if(/ciao|salve|buongiorno|buonasera/.test(lower)){reply='Hello! How are you today?';explanation=S.explanationLanguage==='it'?'“Hello / Hi”. “How are you?” = Come stai?':'Use Hello/Hi.';}
-  else if(/help|aiuto|non so/.test(lower))reply='No problem. Let’s start simple. What is your name?';
-  else if(msg.split(/\s+/).length<3)reply=`You said “${msg}”. Can you make a longer sentence? For example: “I like ${msg}.”`;
-  return{reply,corrected:msg,explanation,tip:S.explanationLanguage==='it'?'Aggiungi un dettaglio in più.':'Add one more detail.',scores:{grammar:60,fluency:55,pronunciation:60}};
-}
-function trackError(phrase){const key=phrase.slice(0,80);S.errors[key]=(S.errors[key]||0)+1;saveState()}
-function setStatus(t){document.getElementById('status').textContent=t||''}
+function offlineReply(msg){const lower=msg.toLowerCase();let reply="That’s interesting! Can you say more in English?",explanation=S.explanationLanguage==='it'?'Prova una frase completa.':'Try a full sentence.';if(/ciao|salve|buongiorno/.test(lower)){reply='Hello! How are you today?';explanation=S.explanationLanguage==='it'?'Hello / Hi. How are you?':'Hello/Hi.';}return{reply,corrected:msg,explanation,tip:'Add one detail.',scores:{grammar:60,fluency:55,pronunciation:60}}}
+function trackError(p){const k=p.slice(0,80);S.errors[k]=(S.errors[k]||0)+1;saveState()}
 function startListening(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){toast('Riconoscimento vocale non supportato');return}
-  if(listening){recognition?.stop();listening=false;document.getElementById('mic').classList.remove('listening');setStatus('');return}
-  recognition=new SR();recognition.lang='en-US';recognition.interimResults=false;recognition.maxAlternatives=1;
-  recognition.onstart=()=>{listening=true;document.getElementById('mic').classList.add('listening');setStatus('Ascolto… parla in inglese')};
-  recognition.onresult=e=>{const t=e.results[0][0].transcript;document.getElementById('text').value=t;setStatus('Riconosciuto: '+t)};
-  recognition.onerror=()=>setStatus('Errore microfono');
-  recognition.onend=()=>{listening=false;document.getElementById('mic').classList.remove('listening')};
-  recognition.start();
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('Microfono non supportato');return}
+  if(listening){recognition?.stop();listening=false;document.getElementById('mic').classList.remove('listening');return}
+  recognition=new SR();recognition.lang='en-US';recognition.onstart=()=>{listening=true;document.getElementById('mic').classList.add('listening')};
+  recognition.onresult=e=>{document.getElementById('text').value=e.results[0][0].transcript};
+  recognition.onend=()=>{listening=false;document.getElementById('mic').classList.remove('listening')};recognition.start();
 }
 
-/* ===== Lessons ===== */
+/* Lessons UI */
 function renderCurriculum(){
   document.getElementById('curriculum').innerHTML=curriculum.map(p=>{
-    const progress=pathProgress(p);const active=S.activePath?.id===p.id;
-    return`<div class="path-card" onclick="startCurriculum('${p.id}')"><span class="tag">${p.level}</span><strong style="display:block;margin:4px 0">${p.title}</strong><p class="muted">${p.description}</p><div class="progress-bar"><div style="width:${progress}%"></div></div><div class="muted" style="margin-top:4px;font-size:11px">${progress}% · ${active?'In corso':'Tocca per iniziare'}</div></div>`;
+    const progress=pathProgressPct(p);const active=S.activePath?.id===p.id;
+    return`<div class="path-card" onclick="S.activePath={id:'${p.id}',step:0};saveState();continueJourney()"><span class="tag">${p.level}</span><strong style="display:block;margin:4px 0">${p.title}${active?' · in corso':''}</strong><p class="muted">${p.description}</p><div class="progress-bar"><div style="width:${progress}%"></div></div></div>`;
   }).join('');
 }
-function pathProgress(p){const done=p.steps.filter(s=>S.lessonProgress[s.id]?.done).length;return Math.round((done/Math.max(1,p.steps.length))*100)}
-function startCurriculum(id){const p=curriculum.find(x=>x.id===id);if(!p)return;S.activePath={id,step:0};saveState();runCurriculumStep()}
-function runCurriculumStep(){
-  const p=curriculum.find(x=>x.id===S.activePath?.id);if(!p||!S.activePath)return;
-  const step=p.steps[S.activePath.step];
-  if(!step){toast('Percorso completato! 🎉');addXP(40);S.activePath=null;saveState();renderCurriculum();return}
-  const lesson=lessons.find(l=>l.id===step.id);if(!lesson){S.activePath.step++;runCurriculumStep();return}
-  if(step.type==='lesson')openLesson(lesson.id);
-  else if(step.type==='drill')startLessonDrill(lesson.id);
-  else if(step.type==='quiz')startLessonQuiz(lesson.id);
-  else if(step.type==='practice'){lessonFocus=lesson.title;go('tutor');addBot(`Let’s practice: ${lesson.title}. ${lesson.examples[0]||''}`);toast('Pratica col tutor, poi torna alle lezioni')}
-  else if(step.type==='review'){(lesson.vocab||[]).forEach(w=>ensureWord(w,''));go('vocab');startReview()}
-}
-function advancePath(){if(!S.activePath)return;S.activePath.step++;saveState();setTimeout(runCurriculumStep,500)}
-function filterLessons(f){
-  currentFilter=f;
-  document.querySelectorAll('#filterRow [data-filter]').forEach(b=>{b.classList.toggle('primary',b.dataset.filter===f);b.classList.toggle('ghost',b.dataset.filter!==f)});
-  renderLessons();
-}
+function filterLessons(f){currentFilter=f;document.querySelectorAll('#filterRow [data-filter]').forEach(b=>{b.classList.toggle('primary',b.dataset.filter===f);b.classList.toggle('ghost',b.dataset.filter!==f)});renderLessons()}
 function renderLessons(){
   const filtered=currentFilter==='all'?lessons:lessons.filter(l=>l.path===currentFilter);
-  document.getElementById('lessonList').innerHTML=filtered.map(l=>{
-    const done=S.lessonProgress[l.id]?.done;
-    return`<div class="lesson-card" onclick="openLesson(${l.id})"><span class="tag">${l.tag}</span><strong style="display:block">${l.title} ${done?'✓':''}</strong><p class="muted">${l.text}</p></div>`;
-  }).join('');
+  document.getElementById('lessonList').innerHTML=filtered.map(l=>`<div class="lesson-card" onclick="openLesson(${l.id})"><span class="tag">${l.tag}</span><strong>${l.title} ${S.lessonProgress[l.id]?.done?'✓':''}</strong><p class="muted">${l.text}</p></div>`).join('');
 }
 function openLesson(id){
-  const l=lessons.find(x=>x.id===id);if(!l)return;
+  const l=lessons.find(x=>x.id===id);if(!l)return;go('lessons');
   const viewer=document.getElementById('lessonViewer');viewer.style.display='block';
-  document.getElementById('lessonList').style.display='none';
-  document.getElementById('curriculum').parentElement.style.display='none';
+  document.getElementById('lessonList').style.display='none';document.getElementById('curriculum').parentElement.style.display='none';
   viewer.innerHTML=`<div class="card"><button class="ghost" onclick="closeLesson()">← Indietro</button>
     <span class="tag" style="margin-top:10px;display:inline-block">${l.tag}</span>
     <h2 style="margin:8px 0">${l.title}</h2><p>${l.text}</p>
-    <h3 style="margin-top:14px">Esempi</h3>
-    <ul style="margin:8px 0 8px 18px;color:var(--muted)">${l.examples.map(e=>`<li style="margin:4px 0">${escapeHtml(e)} <button class="ghost srs-btn" onclick="speak('${e.replace(/'/g,"\\\\'")}')">🔊</button></li>`).join('')}</ul>
-    <h3>Vocabolario</h3>
-    <div class="row" style="margin:8px 0;gap:6px;flex-wrap:wrap">${(l.vocab||[]).map(w=>`<span class="chip" onclick="ensureWord('${w}','');toast('Aggiunto: ${w}')">${w}</span>`).join('')}</div>
+    <h3>Esempi</h3><ul style="margin:8px 0 8px 18px;color:var(--muted)">${l.examples.map(e=>`<li style="margin:4px 0">${escapeHtml(e)} <button class="ghost srs-btn" onclick="speak('${e.replace(/'/g,"\\\\'")}')">🔊</button></li>`).join('')}</ul>
+    <h3>Vocabolario</h3><div class="row" style="margin:8px 0;gap:6px;flex-wrap:wrap">${(l.vocab||[]).map(w=>`<span class="chip" onclick="ensureWord('${w}','');toast('+ ${w}')">${w}</span>`).join('')}</div>
     <div class="row" style="margin-top:14px">
       <button class="primary" onclick="startLessonDrill(${l.id})">Drill</button>
       <button class="ghost" onclick="startLessonQuiz(${l.id})">Quiz</button>
       <button class="ghost" onclick="practiceLesson(${l.id})">Pratica</button>
       <button class="ok-btn" onclick="completeLesson(${l.id})">Completata</button>
     </div></div>`;
-  window.scrollTo(0,0);
 }
 function closeLesson(){document.getElementById('lessonViewer').style.display='none';document.getElementById('lessonList').style.display='block';document.getElementById('curriculum').parentElement.style.display='block';renderLessons();renderCurriculum()}
-function completeLesson(id){
-  S.lessonProgress[id]={done:true,score:100};S.stats.lessons=(S.stats.lessons||0)+1;
-  if(S.mission.date===today())S.mission.lessons++;addXP(15);bumpMinutes(2);toast('Lezione +15 XP');checkBadges();saveState();
-  if(S.activePath)advancePath();else closeLesson();
-}
-function practiceLesson(id){const l=lessons.find(x=>x.id===id);lessonFocus=l?.title||'';go('tutor');addBot(`Practice time: ${l.title}. Try using: ${(l.vocab||[]).slice(0,3).join(', ')}.`)}
-
+function completeLesson(id){S.lessonProgress[id]={done:true,score:100};S.stats.lessons++;if(S.mission.date===today())S.mission.lessons++;addXP(15);bumpMinutes(2);toast('+15 XP');checkBadges();saveState();if(S.activePath)advancePath();else closeLesson()}
+function practiceLesson(id){const l=lessons.find(x=>x.id===id);lessonFocus=l?.title||'';go('tutor');addBot(`Practice: ${l.title}. Use: ${(l.vocab||[]).slice(0,3).join(', ')}.`)}
 function startLessonQuiz(id){
   const l=lessons.find(x=>x.id===id);if(!l?.quiz?.length){toast('Nessun quiz');return}
-  const viewer=document.getElementById('lessonViewer');viewer.style.display='block';
+  go('lessons');const viewer=document.getElementById('lessonViewer');viewer.style.display='block';
   document.getElementById('lessonList').style.display='none';document.getElementById('curriculum').parentElement.style.display='none';
   let idx=0,score=0;
   const show=()=>{
-    if(idx>=l.quiz.length){
-      const pct=Math.round((score/l.quiz.length)*100);
-      viewer.innerHTML=`<div class="card"><h2>Quiz completato</h2><p style="font-size:28px;font-weight:800;color:var(--neon);margin:12px 0">${pct}%</p><p class="muted">${score}/${l.quiz.length} corrette</p>
-        <div class="row" style="margin-top:14px"><button class="primary" onclick="completeLesson(${id})">Segna fatta</button><button class="ghost" onclick="closeLesson()">Chiudi</button></div></div>`;
-      addXP(pct>=70?20:8);S.stats.quizzes=(S.stats.quizzes||0)+1;saveState();if(S.activePath&&pct>=60)advancePath();return;
-    }
+    if(idx>=l.quiz.length){const pct=Math.round((score/l.quiz.length)*100);
+      viewer.innerHTML=`<div class="card"><h2>Quiz: ${pct}%</h2><p class="muted">${score}/${l.quiz.length}</p><div class="row" style="margin-top:12px"><button class="primary" onclick="completeLesson(${id})">Segna fatta</button><button class="ghost" onclick="closeLesson()">Chiudi</button></div></div>`;
+      addXP(pct>=70?20:8);S.stats.quizzes++;saveState();if(S.activePath&&pct>=60)advancePath();return}
     const q=l.quiz[idx];const prompt=q[0];const correct=q[q.length-1];const choices=q.slice(1,4);
-    viewer.innerHTML=`<div class="card"><div class="muted">Domanda ${idx+1}/${l.quiz.length}</div><h2 style="margin:10px 0">${escapeHtml(prompt)}</h2><div id="quizOpts"></div></div>`;
+    viewer.innerHTML=`<div class="card"><div class="muted">${idx+1}/${l.quiz.length}</div><h2 style="margin:10px 0">${escapeHtml(prompt)}</h2><div id="quizOpts"></div></div>`;
     const box=document.getElementById('quizOpts');
-    choices.forEach((c,i)=>{
-      const b=document.createElement('button');b.className='opt';b.textContent=c;
-      b.onclick=()=>{const ok=i===correct;if(ok)score++;else trackError(prompt+' → '+c);
-        box.querySelectorAll('.opt').forEach((o,j)=>{o.disabled=true;if(j===correct)o.classList.add('correct');if(j===i&&!ok)o.classList.add('wrong')});
-        setTimeout(()=>{idx++;show()},800)};
-      box.appendChild(b);
-    });
+    choices.forEach((c,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=c;
+      b.onclick=()=>{const ok=i===correct;if(ok)score++;else trackError(prompt+' → '+c);box.querySelectorAll('.opt').forEach((o,j)=>{o.disabled=true;if(j===correct)o.classList.add('correct');if(j===i&&!ok)o.classList.add('wrong')});setTimeout(()=>{idx++;show()},750)};
+      box.appendChild(b)});
   };show();
 }
 function startLessonDrill(id){
-  const l=lessons.find(x=>x.id===id);if(!l)return;
-  const words=(l.drill||l.vocab||[]).slice();if(!words.length){toast('Nessun drill');return}
-  let i=0;const viewer=document.getElementById('lessonViewer');viewer.style.display='block';
+  const l=lessons.find(x=>x.id===id);if(!l)return;const words=(l.drill||l.vocab||[]).slice();if(!words.length){toast('Nessun drill');return}
+  go('lessons');const viewer=document.getElementById('lessonViewer');viewer.style.display='block';
   document.getElementById('lessonList').style.display='none';document.getElementById('curriculum').parentElement.style.display='none';
+  let i=0;
   const show=()=>{
-    if(i>=words.length){viewer.innerHTML=`<div class="card"><h2>Drill completato</h2><p class="muted">${words.length} elementi praticati.</p>
-      <div class="row" style="margin-top:12px"><button class="primary" onclick="finishDrill(${id})">Fatto</button><button class="ghost" onclick="closeLesson()">Chiudi</button></div></div>`;return}
-    const w=words[i];
-    viewer.innerHTML=`<div class="card"><div class="muted">Drill ${i+1}/${words.length}</div><div class="drill-word">${escapeHtml(w)}</div>
-      <div class="row" style="justify-content:center;gap:10px"><button class="ghost" onclick="speak('${String(w).replace(/'/g,"\\\\'")}')">🔊 Ascolta</button>
-      <button class="primary" onclick="window._drillNext()">Conosco →</button></div>
-      <p class="muted" style="text-align:center;margin-top:12px">Ripeti ad alta voce, poi continua.</p></div>`;
+    if(i>=words.length){viewer.innerHTML=`<div class="card"><h2>Drill ok</h2><button class="primary" onclick="finishDrill(${id})">Fatto</button></div>`;return}
+    const w=words[i];viewer.innerHTML=`<div class="card"><div class="muted">${i+1}/${words.length}</div><div class="drill-word">${escapeHtml(w)}</div>
+      <div class="row" style="justify-content:center;gap:10px"><button class="ghost" onclick="speak('${String(w).replace(/'/g,"\\\\'")}')">🔊</button>
+      <button class="primary" onclick="window._dn()">Avanti</button></div></div>`;
   };
-  window._drillNext=()=>{i++;show()};show();
+  window._dn=()=>{i++;show()};show();
 }
-function finishDrill(id){
-  S.stats.drills=(S.stats.drills||0)+1;if(S.mission.date===today())S.mission.drills++;
-  addXP(10);bumpMinutes(2);toast('Drill +10 XP');checkBadges();saveState();
-  if(S.activePath)advancePath();else closeLesson();
-}
+function finishDrill(id){S.stats.drills++;if(S.mission.date===today())S.mission.drills++;addXP(10);bumpMinutes(2);toast('+10 XP');checkBadges();saveState();if(S.activePath)advancePath();else closeLesson()}
 
-/* ===== Vocab SRS ===== */
-function ensureWord(en,it){
-  en=(en||'').trim().toLowerCase();if(!en)return;
-  if(S.words.some(w=>w.en===en))return;
-  S.words.push({en,it:it||'',ef:2.5,interval:0,due:today(),reps:0,lapses:0});
-  checkBadges();saveState();
-}
-function addWordPrompt(){const en=prompt('Parola in inglese:');if(!en)return;const it=prompt('Traduzione (opzionale):')||'';ensureWord(en,it);toast('Aggiunta');renderVocab()}
+/* Vocab SRS */
+function ensureWord(en,it){en=(en||'').trim().toLowerCase();if(!en||S.words.some(w=>w.en===en))return;S.words.push({en,it:it||'',ef:2.5,interval:0,due:today(),reps:0,lapses:0});checkBadges();saveState()}
+function addWordPrompt(){const en=prompt('Parola EN:');if(!en)return;ensureWord(en,prompt('IT (opz):')||'');toast('Aggiunta');renderVocab()}
 function renderVocab(){
   const due=S.words.filter(w=>w.due<=today()).length;
-  document.getElementById('wordCount').textContent=`(${S.words.length} · ${due} da ripassare)`;
+  document.getElementById('wordCount').textContent=`(${S.words.length} · ${due} due)`;
   const list=document.getElementById('wordList');
-  if(!S.words.length){list.innerHTML=`<div class="empty"><div class="ico">🗂</div>Nessuna parola. Aggiungine dalle lezioni.</div>`;return}
+  if(!S.words.length){list.innerHTML=`<div class="empty"><div class="ico">🗂</div>Nessuna parola ancora.</div>`;return}
   const sorted=[...S.words].sort((a,b)=>a.due.localeCompare(b.due));
-  list.innerHTML=sorted.map((w,idx)=>`<div class="word"><div><div class="en">${escapeHtml(w.en)}</div><div class="it">${escapeHtml(w.it||'—')}</div>
-    ${w.due<=today()?'<div class="due">Da ripassare</div>':`<div class="muted" style="font-size:11px">Prossimo: ${w.due}</div>`}</div>
-    <div class="row"><button class="ghost srs-btn" onclick="speak('${w.en.replace(/'/g,"\\\\'")}')">🔊</button>
-    <button class="danger srs-btn" onclick="removeWord(${idx})">✕</button></div></div>`).join('');
+  list.innerHTML=sorted.map((w,idx)=>`<div class="word"><div><div class="en">${escapeHtml(w.en)}</div><div class="it">${escapeHtml(w.it||'—')}</div>${w.due<=today()?'<div class="due">Da ripassare</div>':`<div class="muted" style="font-size:11px">${w.due}</div>`}</div>
+    <div class="row"><button class="ghost srs-btn" onclick="speak('${w.en.replace(/'/g,"\\\\'")}')">🔊</button><button class="danger srs-btn" onclick="removeWord(${idx})">✕</button></div></div>`).join('');
 }
 function removeWord(i){const sorted=[...S.words].sort((a,b)=>a.due.localeCompare(b.due));const t=sorted[i];S.words=S.words.filter(w=>w.en!==t.en);saveState();renderVocab()}
 function startReview(){
-  reviewQueue=S.words.filter(w=>w.due<=today());
-  if(!reviewQueue.length)reviewQueue=[...S.words].sort(()=>Math.random()-0.5).slice(0,6);
-  if(!reviewQueue.length){toast('Nessuna parola da ripassare');return}
-  reviewIndex=0;document.getElementById('reviewArea').style.display='block';showReviewCard();
+  reviewQueue=S.words.filter(w=>w.due<=today());if(!reviewQueue.length)reviewQueue=[...S.words].sort(()=>Math.random()-0.5).slice(0,6);
+  if(!reviewQueue.length){toast('Niente da ripassare');return}reviewIndex=0;document.getElementById('reviewArea').style.display='block';showReviewCard();
 }
 function showReviewCard(){
   const area=document.getElementById('reviewArea');
-  if(reviewIndex>=reviewQueue.length){
-    area.innerHTML=`<h2>Ripasso finito</h2><p class="muted">Ottimo lavoro!</p><button class="primary" onclick="document.getElementById('reviewArea').style.display='none';renderVocab()">Chiudi</button>`;
-    addXP(reviewQueue.length*2);bumpMinutes(1);return;
-  }
+  if(reviewIndex>=reviewQueue.length){area.innerHTML=`<h2>Fatto</h2><button class="primary" onclick="document.getElementById('reviewArea').style.display='none';renderVocab()">Chiudi</button>`;addXP(reviewQueue.length*2);bumpMinutes(1);return}
   const w=reviewQueue[reviewIndex];
   area.innerHTML=`<div class="muted">${reviewIndex+1}/${reviewQueue.length}</div><div class="drill-word">${escapeHtml(w.en)}</div>
-    <p class="muted" style="text-align:center;min-height:24px" id="revealIt">Tocca “Mostra” per la traduzione</p>
+    <p class="muted" style="text-align:center" id="revealIt">Mostra la traduzione</p>
     <div class="row" style="justify-content:center;margin-top:12px;gap:8px;flex-wrap:wrap">
       <button class="ghost" onclick="speak('${w.en.replace(/'/g,"\\\\'")}')">🔊</button>
       <button class="ghost" onclick="document.getElementById('revealIt').textContent='${escapeHtml(w.it||'—')}'">Mostra</button>
@@ -806,175 +855,57 @@ function showReviewCard(){
 }
 function rateWord(q){
   const w=reviewQueue[reviewIndex];
-  if(q<3){w.reps=0;w.lapses=(w.lapses||0)+1;w.interval=0;w.due=today()}
-  else{w.reps=(w.reps||0)+1;if(w.reps===1)w.interval=1;else if(w.reps===2)w.interval=3;else w.interval=Math.round(w.interval*w.ef);
-    w.ef=Math.max(1.3,w.ef+(0.1-(5-q)*(0.08+(5-q)*0.02)));
-    const next=new Date();next.setDate(next.getDate()+w.interval);w.due=next.toISOString().slice(0,10)}
+  if(q<3){w.reps=0;w.interval=0;w.due=today()}
+  else{w.reps=(w.reps||0)+1;if(w.reps===1)w.interval=1;else if(w.reps===2)w.interval=3;else w.interval=Math.round(w.interval*w.ef);w.ef=Math.max(1.3,w.ef+(0.1-(5-q)*(0.08+(5-q)*0.02)));const next=new Date();next.setDate(next.getDate()+w.interval);w.due=next.toISOString().slice(0,10)}
   const idx=S.words.findIndex(x=>x.en===w.en);if(idx>=0)S.words[idx]=w;saveState();reviewIndex++;showReviewCard();
 }
 
-/* ===== Listening / pronunciation practice ===== */
-function startQuickListen(){
-  go('vocab');
-  const pool=lessons.flatMap(l=>l.examples||[]).filter(Boolean);
-  if(!pool.length){toast('Nessuna frase');return}
-  const phrase=pool[Math.floor(Math.random()*pool.length)];
-  const area=document.getElementById('reviewArea');area.style.display='block';
-  area.innerHTML=`<div class="listening-box"><div class="muted">Ascolto rapido</div><div class="phrase" id="listenPhrase">???</div>
-    <div class="row" style="justify-content:center;gap:8px;margin-top:12px">
-      <button class="primary" onclick="speak(document.getElementById('listenPhrase').dataset.t||'')">🔊 Ascolta</button>
-      <button class="ghost" onclick="document.getElementById('listenPhrase').textContent=document.getElementById('listenPhrase').dataset.t">Mostra testo</button>
-      <button class="ghost" onclick="startQuickListen()">Altra frase</button>
-    </div>
-    <p class="muted" style="margin-top:12px">Ascolta, ripeti, poi scopri il testo.</p></div>`;
-  const el=document.getElementById('listenPhrase');el.dataset.t=phrase;el.textContent='???';
-  speak(phrase);S.stats.listens=(S.stats.listens||0)+1;bumpMinutes(1);checkBadges();saveState();
-}
-function startListeningPractice(){
-  if(!S.words.length){toast('Aggiungi prima qualche parola');return}
-  const targets=S.words.sort(()=>Math.random()-0.5).slice(0,5).map(w=>w.en);
-  const area=document.getElementById('reviewArea');area.style.display='block';
-  area.innerHTML=`<h2>Pronuncia</h2><p class="muted">Ascolta e ripeti. Poi registra con il microfono.</p>
-    <div class="drill-word" id="pronTarget">${escapeHtml(targets[0])}</div>
-    <div class="row" style="justify-content:center;gap:8px">
-      <button class="ghost" onclick="speak(document.getElementById('pronTarget').textContent)">🔊</button>
-      <button class="primary" id="pronMic">🎤 Registra</button>
-    </div>
-    <div class="status" id="pronStatus" style="text-align:center;margin-top:8px"></div>
-    <div id="pronResult" style="margin-top:10px"></div>`;
-  let ti=0;
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  document.getElementById('pronMic').onclick=()=>{
-    if(!SR){toast('Speech recognition non supportato');return}
-    const r=new SR();r.lang='en-US';r.onresult=async e=>{
-      const transcript=e.results[0][0].transcript;
-      document.getElementById('pronStatus').textContent='Hai detto: '+transcript;
-      // local simple score
-      const target=targets[ti].toLowerCase();
-      const heard=transcript.toLowerCase();
-      const score=heard.includes(target)||target.includes(heard.split(' ')[0])?85:heard.length>2?50:30;
-      document.getElementById('pronResult').innerHTML=`<div class="score-pill ${score>=70?'high':'mid'}">Score ~${score}</div>
-        <p class="muted" style="margin-top:8px">${S.explanationLanguage==='it'?'Confronta il suono e riprova se serve.':'Compare the sound and try again if needed.'}</p>
-        <button class="ghost" style="margin-top:8px" onclick="nextPron()">Avanti</button>`;
-      // try server if available
-      if(S.backend){
-        try{
-          const base=S.backend.replace(/\/api\/tutor\/?$/,'');
-          const res=await fetch(base+'/api/pronunciation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:[targets[ti]],transcript,explanationLanguage:S.explanationLanguage})});
-          if(res.ok){const d=await res.json();document.getElementById('pronResult').innerHTML=`<div class="score-pill ${d.overall>=70?'high':'mid'}">AI score ${d.overall}</div><p class="muted" style="margin-top:8px">${escapeHtml(d.advice||'')}</p><button class="ghost" style="margin-top:8px" onclick="nextPron()">Avanti</button>`}
-        }catch{}
-      }
-    };
-    r.onerror=()=>document.getElementById('pronStatus').textContent='Errore microfono';
-    r.start();document.getElementById('pronStatus').textContent='Ascolto…';
-  };
-  window.nextPron=()=>{ti++;if(ti>=targets.length){area.innerHTML=`<h2>Fatto</h2><button class="primary" onclick="area.style.display='none'">Chiudi</button>`;addXP(8);return}
-    document.getElementById('pronTarget').textContent=targets[ti];document.getElementById('pronResult').innerHTML='';document.getElementById('pronStatus').textContent='';speak(targets[ti])};
-}
-
-/* ===== Settings ===== */
+/* Settings */
 function populateSettings(){
+  document.getElementById('prefTheme').value=S.theme||'dark';
   document.getElementById('prefLevel').value=S.level;
   document.getElementById('lang').value=S.explanationLanguage;
-  document.getElementById('backend').value=S.backend||'';
-  const wb=document.getElementById('workerBase');
-  if(wb) wb.value=S.workerBase||'';
+  document.getElementById('backend').value=S.backend||'/api/tutor';
   document.getElementById('apikey').value=S.apikey||'';
   const st=document.getElementById('tokenStatus');
-  if(st){
-    if(sessionToken) st.textContent='Token: sbloccato in memoria ✓';
-    else if(S.tokenEnc) st.textContent='Token: presente (cifrato). Sblocca con la passphrase.';
-    else st.textContent='Token: non configurato';
-  }
+  if(sessionToken)st.textContent='Token: sbloccato in memoria';
+  else if(S.tokenEnc)st.textContent='Token: cifrato presente';
+  else st.textContent='Token: non configurato (ok se usi il server)';
   const voiceSel=document.getElementById('voice');
   const voices=speechSynthesis.getVoices().filter(v=>/en/i.test(v.lang));
-  voiceSel.innerHTML=`<option value="">Predefinita</option><option value="off">Disattiva</option>`+voices.map(v=>`<option value="${v.voiceURI}" ${v.voiceURI===S.voiceURI?'selected':''}>${v.name} (${v.lang})</option>`).join('');
+  voiceSel.innerHTML=`<option value="">Default</option><option value="off">Off</option>`+voices.map(v=>`<option value="${v.voiceURI}" ${v.voiceURI===S.voiceURI?'selected':''}>${v.name}</option>`).join('');
 }
 document.getElementById('save').onclick=()=>{
+  S.theme=document.getElementById('prefTheme').value;applyTheme(S.theme);
   S.level=document.getElementById('prefLevel').value;
   S.explanationLanguage=document.getElementById('lang').value;
-  S.backend=document.getElementById('backend').value.trim();
-  const wb=document.getElementById('workerBase');
-  if(wb) S.workerBase=wb.value.trim().replace(/\/$/,'');
-  if(S.backend && S.workerBase && S.backend.startsWith(S.workerBase)){
-    S.apiPath=S.backend.slice(S.workerBase.length) || '/api/tutor';
-  }
+  S.backend=document.getElementById('backend').value.trim()||'/api/tutor';
   S.apikey=document.getElementById('apikey').value.trim();
   S.voiceURI=document.getElementById('voice').value;
-  document.getElementById('levelSelect').value=S.level;
-  document.getElementById('levelChip').textContent=S.level;
-  saveState();toast('Preferenze salvate');
+  document.getElementById('levelSelect').value=S.level;document.getElementById('levelChip').textContent=S.level;
+  saveState();toast('Salvato');
 };
 document.getElementById('saveToken').onclick=async()=>{
-  const token=(document.getElementById('apiToken').value||'').trim();
-  const pass=(document.getElementById('tokenPass').value||'').trim();
-  if(!token){toast('Inserisci il token');return}
-  if(!pass || pass.length<6){toast('Passphrase almeno 6 caratteri');return}
-  try{
-    S.tokenEnc=await encryptToken(token, pass);
-    S.tokenHint=token.slice(0,4)+'…'+token.slice(-4);
-    sessionToken=token;sessionPassphrase=pass;
-    document.getElementById('apiToken').value='';
-    document.getElementById('tokenPass').value='';
-    saveState();populateSettings();toast('Token cifrato e salvato');
-  }catch(e){console.error(e);toast('Errore cifratura')}
+  const token=(document.getElementById('apiToken').value||'').trim();const pass=(document.getElementById('tokenPass').value||'').trim();
+  if(!token||pass.length<6){toast('Token + passphrase (≥6)');return}
+  S.tokenEnc=await encryptToken(token,pass);S.tokenHint=token.slice(0,4)+'…';sessionToken=token;document.getElementById('apiToken').value='';document.getElementById('tokenPass').value='';saveState();populateSettings();toast('Token cifrato');
 };
-document.getElementById('unlockTokenBtn').onclick=async()=>{
-  const pass=(document.getElementById('tokenPass').value||'').trim();
-  if(!pass){toast('Inserisci la passphrase');return}
-  try{
-    await unlockToken(pass);
-    document.getElementById('tokenPass').value='';
-    populateSettings();toast('Token sbloccato');
-  }catch(e){toast('Passphrase errata o token corrotto')}
-};
-document.getElementById('clearToken').onclick=()=>{
-  if(!confirm('Eliminare il token cifrato?'))return;
-  S.tokenEnc=null;S.tokenHint='';lockToken();
-  saveState();populateSettings();toast('Token eliminato');
-};
+document.getElementById('unlockTokenBtn').onclick=async()=>{try{await unlockToken(document.getElementById('tokenPass').value||'');document.getElementById('tokenPass').value='';populateSettings();toast('Sbloccato')}catch{toast('Passphrase errata')}};
+document.getElementById('clearToken').onclick=()=>{S.tokenEnc=null;lockToken();saveState();populateSettings();toast('Eliminato')};
 document.getElementById('levelSelect').onchange=e=>{S.level=e.target.value;document.getElementById('levelChip').textContent=S.level;saveState()};
 document.getElementById('diagBtn').onclick=async()=>{
   const box=document.getElementById('diag');const out=document.getElementById('diagOut');box.style.display='block';
-  const lines=['NEURA 6 Diagnostics · '+new Date().toISOString(),'Online: '+navigator.onLine,
-    'SpeechRecognition: '+!!(window.SpeechRecognition||window.webkitSpeechRecognition),
-    'speechSynthesis: '+!!window.speechSynthesis,'serviceWorker: '+('serviceWorker' in navigator),
-    'Words: '+S.words.length+' · XP: '+S.xp+' · Streak: '+S.streak];
-  lines.push('Token cifrato: '+(S.tokenEnc?'sì ('+(S.tokenHint||'')+')':'no'));
-  lines.push('Token in memoria: '+(sessionToken?'sbloccato':'no'));
-  const base=(S.workerBase||'').replace(/\/$/,'') || (S.backend||'').replace(/\/api\/.*$/,'');
-  if(S.backend){
-    lines.push('Backend: '+S.backend);
-    lines.push('Worker base: '+(base||'—'));
-    try{
-      const healthUrl=(base||S.backend)+'/health';
-      const r=await fetch(healthUrl,{signal:AbortSignal.timeout(5000)});
-      const j=await r.json();
-      lines.push('Health: '+JSON.stringify(j));
-    }catch(e){lines.push('Health error: '+e.message)}
-    if(sessionToken || S.apikey){
-      try{
-        const headers=Object.assign({'Content-Type':'application/json'}, getAuthHeader());
-        const r=await fetch(S.backend,{method:'POST',headers,body:JSON.stringify({message:'ping',level:S.level,scenario:'free talk'}),signal:AbortSignal.timeout(8000)});
-        const t=await r.text();
-        lines.push('Tutor probe: HTTP '+r.status+' '+t.slice(0,180));
-      }catch(e){lines.push('Tutor probe error: '+e.message)}
-    }else lines.push('Tutor probe: salta (token non sbloccato)');
-  }else lines.push('Backend: non configurato');
+  const lines=['NEURA 7 · '+new Date().toISOString(),'Theme: '+S.theme,'Level: '+S.level,'Goal: '+S.goal,'Online: '+navigator.onLine,'SW: '+('serviceWorker' in navigator)];
+  try{const r=await fetch('/api/health',{signal:AbortSignal.timeout(5000)});lines.push('Health: '+JSON.stringify(await r.json()))}catch(e){lines.push('Health: '+e.message)}
   out.textContent=lines.join('\\n');
 };
-document.getElementById('copyDiag').onclick=()=>copyText(document.getElementById('diagOut').textContent);
-document.getElementById('export').onclick=()=>{const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='neura-progress-'+today()+'.json';a.click();toast('Esportato')};
+document.getElementById('copyDiag').onclick=()=>navigator.clipboard?.writeText(document.getElementById('diagOut').textContent);
+document.getElementById('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='neura-'+today()+'.json';a.click()};
 document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
-document.getElementById('importFile').onchange=e=>{
-  const f=e.target.files?.[0];if(!f)return;
-  const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);S={...structuredClone(DEFAULTS),...data};saveState();toast('Importato');renderHome()}catch{toast('File non valido')}};reader.readAsText(f);
-};
-document.getElementById('reset').onclick=()=>{if(!confirm('Azzerare tutti i progressi?'))return;S=structuredClone(DEFAULTS);S.onboarded=true;saveState();toast('Azzerato');renderHome()};
+document.getElementById('importFile').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S={...structuredClone(DEFAULTS),...JSON.parse(r.result)};saveState();applyTheme(S.theme);toast('Importato');renderHome()}catch{toast('File non valido')}};r.readAsText(f)};
+document.getElementById('reset').onclick=()=>{if(!confirm('Azzerare tutto?'))return;S=structuredClone(DEFAULTS);saveState();applyTheme('dark');showGuide()};
 
-function finishOnboard(){S.level=document.getElementById('onLevel').value;S.onboarded=true;document.getElementById('levelSelect').value=S.level;document.getElementById('levelChip').textContent=S.level;saveState();document.getElementById('onboard').style.display='none';toast('Buono studio!');renderHome()}
-
-/* ===== Init ===== */
+/* Init */
 document.getElementById('send').onclick=reply;
 document.getElementById('text').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();reply()}});
 document.getElementById('mic').onclick=startListening;
@@ -982,10 +913,11 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('installBanner').classList.add('show')});
 document.getElementById('installBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;document.getElementById('installBanner').classList.remove('show')};
 speechSynthesis.onvoiceschanged=()=>{if(document.getElementById('settings').classList.contains('active'))populateSettings()};
-renderScenarios();addBot(openers['free talk']);renderHome();updateStreak();
-document.getElementById('levelSelect').value=S.level;document.getElementById('levelChip').textContent=S.level;
-if(!S.onboarded)document.getElementById('onboard').style.display='flex';
-window.addEventListener('error',e=>{console.error(e);toast('Errore: '+(e.message||'sconosciuto'))});
+applyTheme(S.theme||'dark');
+renderScenarios();addBot(openers['free talk']);
+document.getElementById('levelSelect').value=S.level;document.getElementById('levelChip').textContent=S.level||'—';
+updateStreak();renderHome();
+if(!S.onboarded)showGuide();
 </script>
 </body>
 </html>

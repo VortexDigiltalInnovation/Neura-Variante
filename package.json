@@ -1,7 +1,8 @@
 {
-  "name": "neura-v3.3-diagnostics",
-  "version": "4.3.0",
+  "name": "neura-english-tutor",
+  "version": "5.0.0",
   "private": true,
+  "description": "NEURA — AI English Tutor for Italian speakers",
   "scripts": {
     "start": "node server.js",
     "test": "node --test"

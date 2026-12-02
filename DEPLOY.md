@@ -1,42 +1,39 @@
-# Deploy su GitHub Pages + Render
+# Deploy NEURA 5
 
-## Frontend
-1. Carica i file nella root del repository.
-2. GitHub → Settings → Pages → Source: Deploy from a branch → main / root.
-3. Apri l’URL GitHub Pages.
+## Opzione A — Tutto su Render (più semplice)
 
-## Backend
-1. Su Render crea un Web Service e collega il repository.
-2. Build command: `npm install`
-3. Start command: `npm start`
-4. Aggiungi le variabili:
+1. Carica il repository su GitHub.
+2. Su [Render](https://render.com) crea un **Web Service**.
+3. Build: `npm install`
+4. Start: `npm start`
+5. Variabili d’ambiente:
+   - `OPENROUTER_API_KEY` = la tua chiave
+   - `OPENROUTER_MODEL` = `openai/gpt-4o-mini` (o altro)
+   - `ALLOWED_ORIGIN` = URL del servizio (es. `https://neura.onrender.com`) oppure `*` in test
+   - `PUBLIC_URL` = stesso URL pubblico
+6. Apri l’URL di Render: il frontend è servito dallo stesso server.
+
+In Preferenze puoi lasciare vuoto “Indirizzo del server AI” se usi lo stesso host, oppure impostare  
+`https://tuo-servizio.onrender.com/api/tutor`.
+
+## Opzione B — Frontend su GitHub Pages + Backend su Render
+
+### Frontend
+1. Metti i file statici (`index.html`, `manifest.json`, `sw.js`, `icons/`) nella root del repo.
+2. GitHub → Settings → Pages → Deploy from branch `main` / root.
+
+### Backend
+1. Web Service su Render con lo stesso repo (o solo `server.js` + `package.json`).
+2. Variabili:
    - `OPENROUTER_API_KEY`
-   - `ALLOWED_ORIGIN=https://tuo-utente.github.io`
+   - `ALLOWED_ORIGIN=https://TUO-USER.github.io`
    - `PUBLIC_URL=https://tuo-backend.onrender.com`
-5. Dopo il deploy, copia l’URL del backend.
 
-## Collegare frontend e backend
-1. Apri l’app su GitHub Pages.
-2. Vai in **Preferenze**.
-3. In **Indirizzo del server AI** inserisci:
-   `https://tuo-backend.onrender.com/api/tutor`
-4. Salva.
+### Collegamento
+In Preferenze → **Indirizzo del server AI**:  
+`https://tuo-backend.onrender.com/api/tutor`
 
-## Percorsi tematici
-- Grammatica
-- Viaggi
-- Lavoro
-- Esami
-- IELTS
-- Cambridge
-- TOEFL
+## Verifica
 
-## Drill di pronuncia con AI
-Se il backend è configurato, il drill usa `/api/pronunciation` per il feedback AI.
-Se il backend non è disponibile, l’app usa la valutazione locale.
-
-## Diagnostica
-In **Preferenze** premi **Diagnostica** per controllare JavaScript, microfono, riconoscimento vocale e backend.
-
-## Percorsi guidati
-In **Lezioni** scegli un percorso e premi **Inizia** o **Continua**. L’app avvia automaticamente lezione, drill, quiz, pratica e ripasso.
+1. Preferenze → **Diagnostica**: deve risultare online e, se configurato, `aiConfigured: true`.
+2. Prova una frase al tutor e controlla che arrivi una risposta con spiegazione in italiano.

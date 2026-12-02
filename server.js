@@ -9,28 +9,43 @@ const OpenAI = require('openai');
 
 const app = express();
 app.set('trust proxy', 1);
-app.use(helmet({ contentSecurityPolicy: false }));
+app.use(helmet({
+  contentSecurityPolicy: false,
+  crossOriginEmbedderPolicy: false
+}));
 app.use(cors({
   origin: process.env.ALLOWED_ORIGIN
     ? process.env.ALLOWED_ORIGIN.split(',').map(s => s.trim())
     : true
 }));
 app.use(express.json({ limit: '48kb' }));
-app.use(express.static(path.join(__dirname), { maxAge: '1h' }));
+app.use(express.static(path.join(__dirname), {
+  maxAge: '1h',
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('sw.js')) res.setHeader('Cache-Control', 'no-cache');
+    if (filePath.endsWith('manifest.json')) res.setHeader('Content-Type', 'application/manifest+json');
+  }
+}));
 
 const PORT = process.env.PORT || 3001;
 const MODEL = process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini';
 const ALLOWED_MODELS = (process.env.OPENROUTER_ALLOWED_MODELS || MODEL)
   .split(',').map(x => x.trim()).filter(Boolean);
 
-const client = process.env.OPENROUTER_API_KEY
+const VORTEX_BASE = (process.env.VORTEX_BASE || 'https://bitter-lab-755f.vortexdigitalinnovation.workers.dev').replace(/\/$/, '');
+const VORTEX_TOKEN = process.env.VORTEX_TOKEN || '';
+const VORTEX_TUTOR_PATH = process.env.VORTEX_TUTOR_PATH || '/api/tutor';
+const VORTEX_PRON_PATH = process.env.VORTEX_PRONUNCIATION_PATH || '/api/pronunciation';
+const USE_VORTEX = Boolean(VORTEX_TOKEN);
+
+const openrouter = process.env.OPENROUTER_API_KEY
   ? new OpenAI({
       apiKey: process.env.OPENROUTER_API_KEY,
       baseURL: 'https://openrouter.ai/api/v1',
       timeout: 35000,
       maxRetries: 1,
       defaultHeaders: {
-        'HTTP-Referer': process.env.PUBLIC_URL || `http://localhost:${PORT}`,
+        'HTTP-Referer': process.env.PUBLIC_URL || ('http://localhost:' + PORT),
         'X-Title': 'NEURA 6 English Tutor'
       }
     })
@@ -63,7 +78,7 @@ const pronunciationRequest = z.object({
 
 const limiter = rateLimit({
   windowMs: 60 * 1000,
-  max: 30,
+  max: 40,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Troppe richieste. Riprova tra un minuto.', code: 'RATE_LIMITED' }
@@ -77,9 +92,9 @@ function clampScore(v) {
 function mapOpenRouterError(e) {
   const status = e?.status || 500;
   const map = {
-    401: ['Chiave OpenRouter non valida.', 'AI_UNAUTHORIZED'],
-    402: ['Credito OpenRouter insufficiente.', 'AI_PAYMENT_REQUIRED'],
-    429: ['Limite OpenRouter raggiunto. Riprova tra poco.', 'AI_RATE_LIMITED']
+    401: ['Chiave non valida.', 'AI_UNAUTHORIZED'],
+    402: ['Credito insufficiente.', 'AI_PAYMENT_REQUIRED'],
+    429: ['Limite raggiunto. Riprova tra poco.', 'AI_RATE_LIMITED']
   };
   const [error, code] = map[status] || ['Richiesta AI non riuscita.', 'AI_REQUEST_FAILED'];
   return { status: status >= 400 && status < 600 ? status : 502, error, code };
@@ -101,12 +116,83 @@ const SCENARIO_ROLES = {
   'free talk': 'You are a warm English tutor for Italian speakers.'
 };
 
-app.get('/api/health', (req, res) => {
+async function callVortex(pathname, body) {
+  const url = VORTEX_BASE + pathname;
+  const headers = {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer ' + VORTEX_TOKEN,
+    'User-Agent': 'NEURA-Server/6.1'
+  };
+  if (process.env.VORTEX_ORIGIN) headers.Origin = process.env.VORTEX_ORIGIN;
+  const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch { data = { raw: text }; }
+  return { status: res.status, data };
+}
+
+function normalizeTutorResponse(raw, fallbackMessage) {
+  if (!raw || typeof raw !== 'object') {
+    return { reply: String(raw || ''), corrected: fallbackMessage, explanation: '', tip: '', scores: {} };
+  }
+  if (raw.reply || raw.corrected || raw.scores) {
+    return {
+      reply: String(raw.reply || '').slice(0, 1500),
+      corrected: String(raw.corrected || fallbackMessage).slice(0, 500),
+      explanation: String(raw.explanation || '').slice(0, 800),
+      tip: String(raw.tip || '').slice(0, 300),
+      scores: {
+        grammar: clampScore(raw.scores && raw.scores.grammar),
+        fluency: clampScore(raw.scores && raw.scores.fluency),
+        pronunciation: clampScore(raw.scores && raw.scores.pronunciation)
+      }
+    };
+  }
+  if (raw.data && (raw.data.reply || raw.data.message || raw.data.content)) {
+    return normalizeTutorResponse(raw.data, fallbackMessage);
+  }
+  if (raw.choices && raw.choices[0]) {
+    const content = (raw.choices[0].message && raw.choices[0].message.content) || raw.choices[0].text || '';
+    try {
+      const parsed = JSON.parse(content);
+      if (parsed.reply) return normalizeTutorResponse(parsed, fallbackMessage);
+    } catch (e) {}
+    return { reply: content.slice(0, 1500), corrected: fallbackMessage, explanation: '', tip: '', scores: {} };
+  }
+  if (raw.message || raw.content || raw.response) {
+    return {
+      reply: String(raw.message || raw.content || raw.response).slice(0, 1500),
+      corrected: fallbackMessage,
+      explanation: String(raw.explanation || '').slice(0, 800),
+      tip: String(raw.tip || '').slice(0, 300),
+      scores: raw.scores || {}
+    };
+  }
+  return { reply: JSON.stringify(raw).slice(0, 500), corrected: fallbackMessage, explanation: '', tip: '', scores: {} };
+}
+
+app.get('/api/health', async (req, res) => {
+  let vortex = { configured: USE_VORTEX, reachable: false };
+  if (USE_VORTEX) {
+    try {
+      const r = await fetch(VORTEX_BASE + '/health', {
+        headers: { 'User-Agent': 'NEURA-Server/6.1' },
+        signal: AbortSignal.timeout(5000)
+      });
+      const j = await r.json().catch(function () { return {}; });
+      vortex = { configured: true, reachable: r.ok, service: j.service, version: j.version };
+    } catch (e) {
+      vortex = { configured: true, reachable: false, error: e.message };
+    }
+  }
   res.json({
     ok: true,
-    aiConfigured: Boolean(client),
-    model: MODEL,
-    version: '6.0.0'
+    version: '6.1.0',
+    mobile: true,
+    aiConfigured: USE_VORTEX || Boolean(openrouter),
+    provider: USE_VORTEX ? 'vortex' : (openrouter ? 'openrouter' : 'none'),
+    vortex,
+    openrouter: Boolean(openrouter)
   });
 });
 
@@ -115,73 +201,101 @@ app.post('/api/tutor', limiter, async (req, res) => {
   if (!parsed.success) {
     return res.status(400).json({ error: 'Dati della richiesta non validi.', code: 'INVALID_REQUEST' });
   }
-  if (!client) {
+  if (!USE_VORTEX && !openrouter) {
     return res.status(503).json({
-      error: 'AI non configurata: aggiungi OPENROUTER_API_KEY nel file .env.',
+      error: 'AI non configurata: imposta VORTEX_TOKEN o OPENROUTER_API_KEY sul server.',
       code: 'AI_NOT_CONFIGURED'
     });
   }
 
-  const { message, scenario, level, history, explanationLanguage, focus } = parsed.data;
+  const dataIn = parsed.data;
+  const message = dataIn.message;
+  const scenario = dataIn.scenario;
+  const level = dataIn.level;
+  const history = dataIn.history;
+  const explanationLanguage = dataIn.explanationLanguage;
+  const focus = dataIn.focus;
   const role = SCENARIO_ROLES[scenario] || SCENARIO_ROLES['free talk'];
 
+  if (USE_VORTEX) {
+    try {
+      const payload = {
+        message: message,
+        scenario: scenario,
+        level: level,
+        explanationLanguage: explanationLanguage,
+        history: history.slice(-16),
+        focus: focus,
+        messages: history.slice(-12).map(function (h) { return { role: h.role, content: h.content }; }).concat([{ role: 'user', content: message }]),
+        system_hint: [
+          'You are NEURA, ' + role,
+          'Student CEFR level: ' + level + '. Scenario: ' + scenario + '.',
+          explanationLanguage === 'it'
+            ? 'Explanations in Italian in field explanation; reply field only English dialogue.'
+            : 'Explanations in English in field explanation; reply field only English dialogue.'
+        ].join(' ')
+      };
+      const result = await callVortex(VORTEX_TUTOR_PATH, payload);
+      if (result.status >= 400) {
+        const msg = (result.data && result.data.error && result.data.error.message) || (result.data && result.data.error) || (result.data && result.data.message) || ('Vortex HTTP ' + result.status);
+        if (!openrouter) {
+          return res.status(result.status >= 400 && result.status < 600 ? result.status : 502).json({
+            error: String(msg),
+            code: 'VORTEX_ERROR'
+          });
+        }
+        console.warn('Vortex tutor failed, fallback OpenRouter:', msg);
+      } else {
+        return res.json(normalizeTutorResponse(result.data, message));
+      }
+    } catch (e) {
+      console.error('Vortex tutor error:', e.message);
+      if (!openrouter) {
+        return res.status(502).json({ error: 'Worker Vortex non raggiungibile.', code: 'VORTEX_UNREACHABLE' });
+      }
+    }
+  }
+
   const system = [
-    `You are NEURA, ${role}`,
-    `Student CEFR level: ${level}. Scenario: ${scenario}.`,
-    focus.lesson ? `Current lesson focus: ${focus.lesson}.` : '',
-    focus.goal ? `Student goal today: ${focus.goal}.` : '',
-    focus.errors?.length ? `Frequent student errors to address when relevant: ${focus.errors.join('; ')}.` : '',
-    focus.vocabulary?.length ? `Recently saved vocabulary (use naturally, max two words): ${focus.vocabulary.join(', ')}.` : '',
-    'Read the latest message in the context of the whole conversation and answer exactly what the student said. Never ignore it.',
-    'Speak simple natural English suited to the level. If the student writes Italian, encourage English and give a starter sentence.',
+    'You are NEURA, ' + role,
+    'Student CEFR level: ' + level + '. Scenario: ' + scenario + '.',
+    focus.lesson ? ('Current lesson focus: ' + focus.lesson + '.') : '',
+    focus.goal ? ('Student goal today: ' + focus.goal + '.') : '',
+    focus.errors && focus.errors.length ? ('Frequent student errors: ' + focus.errors.join('; ') + '.') : '',
+    focus.vocabulary && focus.vocabulary.length ? ('Recent vocabulary (use max two): ' + focus.vocabulary.join(', ') + '.') : '',
+    'Answer exactly what the student said in context.',
+    'Speak natural English suited to the level. If student writes Italian, encourage English.',
     explanationLanguage === 'it'
-      ? 'MANDATORY: Write every teaching explanation, grammatical reason and pronunciation tip in the field explanation, in natural Italian. Do not write explanations in reply. The reply field is only English roleplay dialogue. The corrected field is only the corrected English sentence.'
-      : 'MANDATORY: Write every teaching explanation, grammatical reason and pronunciation tip in the field explanation, in English. Do not write explanations in reply. The reply field is only English roleplay dialogue. The corrected field is only the corrected English sentence.',
-    'Assess only the student latest message. Give realistic integer scores from 0 to 100 for grammar, fluency and pronunciation (estimate pronunciation from spelling/patterns if no audio).',
-    'If the message is already good, still reply in character and keep scores high.',
-    'Respond ONLY with valid minified JSON: {"reply":"string","corrected":"string","explanation":"string","scores":{"grammar":0,"fluency":0,"pronunciation":0},"tip":"string"}',
-    'tip: one short actionable next step for the student (same language as explanation).'
+      ? 'MANDATORY: explanations in Italian in field explanation. reply = English dialogue only. corrected = corrected English only.'
+      : 'MANDATORY: explanations in English in field explanation. reply = English dialogue only. corrected = corrected English only.',
+    'Scores 0-100 integers for grammar, fluency, pronunciation.',
+    'Respond ONLY JSON: {"reply":"","corrected":"","explanation":"","scores":{"grammar":0,"fluency":0,"pronunciation":0},"tip":""}'
   ].filter(Boolean).join('\n');
 
   try {
     const model = ALLOWED_MODELS.includes(MODEL) ? MODEL : ALLOWED_MODELS[0];
-    const out = await client.chat.completions.create({
-      model,
+    const out = await openrouter.chat.completions.create({
+      model: model,
       temperature: 0.55,
       max_tokens: 900,
       response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: system },
-        ...history.slice(-16).map(h => ({ role: h.role, content: h.content })),
-        { role: 'user', content: message }
-      ]
+      messages: [{ role: 'system', content: system }]
+        .concat(history.slice(-16).map(function (h) { return { role: h.role, content: h.content }; }))
+        .concat([{ role: 'user', content: message }])
     });
-
-    const text = out?.choices?.[0]?.message?.content?.trim();
+    const text = out && out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content
+      ? out.choices[0].message.content.trim()
+      : '';
     if (!text) throw new Error('Empty response');
-
     let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
+    try { data = JSON.parse(text); } catch (e) {
       return res.status(502).json({ error: 'La risposta AI non è valida.', code: 'AI_INVALID_RESPONSE' });
     }
-
-    res.json({
-      reply: String(data.reply || '').slice(0, 1500),
-      corrected: String(data.corrected || message).slice(0, 500),
-      explanation: String(data.explanation || '').slice(0, 800),
-      tip: String(data.tip || '').slice(0, 300),
-      scores: {
-        grammar: clampScore(data.scores?.grammar),
-        fluency: clampScore(data.scores?.fluency),
-        pronunciation: clampScore(data.scores?.pronunciation)
-      }
-    });
+    return res.json(normalizeTutorResponse(data, message));
   } catch (e) {
-    console.error('Tutor request failed:', e?.status || '', e?.message || e);
-    const { status, error, code } = mapOpenRouterError(e);
-    res.status(status).json({ error, code });
+    console.error('OpenRouter tutor failed:', e && e.status, e && e.message);
+    const mapped = mapOpenRouterError(e);
+    res.status(mapped.status).json({ error: mapped.error, code: mapped.code });
   }
 });
 
@@ -190,69 +304,78 @@ app.post('/api/pronunciation', limiter, async (req, res) => {
   if (!parsed.success) {
     return res.status(400).json({ error: 'Dati della richiesta non validi.', code: 'INVALID_REQUEST' });
   }
-  if (!client) {
-    return res.status(503).json({
-      error: 'AI non configurata: aggiungi OPENROUTER_API_KEY nel file .env.',
-      code: 'AI_NOT_CONFIGURED'
-    });
+  if (!USE_VORTEX && !openrouter) {
+    return res.status(503).json({ error: 'AI non configurata.', code: 'AI_NOT_CONFIGURED' });
   }
 
-  const { target, transcript, explanationLanguage } = parsed.data;
+  const target = parsed.data.target;
+  const transcript = parsed.data.transcript;
+  const explanationLanguage = parsed.data.explanationLanguage;
+
+  if (USE_VORTEX) {
+    try {
+      const result = await callVortex(VORTEX_PRON_PATH, { target: target, transcript: transcript, explanationLanguage: explanationLanguage });
+      if (result.status < 400) {
+        return res.json({
+          overall: clampScore(result.data.overall),
+          perWord: Array.isArray(result.data.perWord) ? result.data.perWord : [],
+          advice: String(result.data.advice || '').slice(0, 500)
+        });
+      }
+      if (!openrouter) {
+        return res.status(result.status).json({
+          error: (result.data && result.data.error && result.data.error.message) || 'Vortex error',
+          code: 'VORTEX_ERROR'
+        });
+      }
+    } catch (e) {
+      if (!openrouter) {
+        return res.status(502).json({ error: 'Worker non raggiungibile.', code: 'VORTEX_UNREACHABLE' });
+      }
+    }
+  }
+
   const system = [
     'You are an English pronunciation coach for Italian speakers.',
-    'Compare the speech-recognition transcript with the target words/phrases. The transcript may contain recognition errors, so assess plausible phonetic similarity, not exact spelling.',
-    'Give an overall integer score 0-100 based on how closely the transcript matches the targets.',
-    'For each target provide heard text (or empty string), integer score 0-100 and one concise practical tip.',
-    explanationLanguage === 'it'
-      ? 'MANDATORY: Write advice and every perWord.tip in natural Italian.'
-      : 'MANDATORY: Write advice and every perWord.tip in English.',
-    'Respond ONLY with valid minified JSON: {"overall":0,"perWord":[{"target":"string","heard":"string","score":0,"tip":"string"}],"advice":"string"}'
+    'Compare transcript with targets; allow recognition noise.',
+    'overall 0-100; perWord with tip.',
+    explanationLanguage === 'it' ? 'MANDATORY: advice and tips in Italian.' : 'MANDATORY: advice and tips in English.',
+    'JSON only: {"overall":0,"perWord":[{"target":"","heard":"","score":0,"tip":""}],"advice":""}'
   ].join('\n');
 
   try {
     const model = ALLOWED_MODELS.includes(MODEL) ? MODEL : ALLOWED_MODELS[0];
-    const out = await client.chat.completions.create({
-      model,
+    const out = await openrouter.chat.completions.create({
+      model: model,
       temperature: 0.2,
       max_tokens: 800,
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: system },
-        { role: 'user', content: JSON.stringify({ target, transcript }) }
+        { role: 'user', content: JSON.stringify({ target: target, transcript: transcript }) }
       ]
     });
-
-    const text = out?.choices?.[0]?.message?.content?.trim();
-    if (!text) throw new Error('Empty response');
-
-    let d;
-    try {
-      d = JSON.parse(text);
-    } catch {
-      return res.status(502).json({ error: 'La risposta AI non è valida.', code: 'AI_INVALID_RESPONSE' });
-    }
-
+    const text = out && out.choices && out.choices[0] && out.choices[0].message
+      ? (out.choices[0].message.content || '').trim()
+      : '';
+    const d = JSON.parse(text || '{}');
     res.json({
       overall: clampScore(d.overall),
-      perWord: Array.isArray(d.perWord)
-        ? d.perWord.slice(0, target.length).map((w, i) => ({
-            target: String(w?.target || target[i] || ''),
-            heard: String(w?.heard || ''),
-            score: clampScore(w?.score),
-            tip: String(w?.tip || '').slice(0, 300)
-          }))
-        : [],
+      perWord: Array.isArray(d.perWord) ? d.perWord.slice(0, target.length) : [],
       advice: String(d.advice || '').slice(0, 500)
     });
   } catch (e) {
-    console.error('Pronunciation request failed:', e?.status || '', e?.message || e);
-    const { status, error, code } = mapOpenRouterError(e);
-    res.status(status).json({ error, code });
+    const mapped = mapOpenRouterError(e);
+    res.status(mapped.status).json({ error: mapped.error, code: mapped.code });
   }
 });
 
-app.use((req, res) => res.status(404).json({ error: 'Endpoint non trovato.', code: 'NOT_FOUND' }));
+app.use(function (req, res) {
+  res.status(404).json({ error: 'Endpoint non trovato.', code: 'NOT_FOUND' });
+});
 
-app.listen(PORT, () => {
-  console.log(`NEURA 6 running: http://localhost:${PORT} · AI: ${client ? 'yes' : 'no'}`);
+app.listen(PORT, function () {
+  console.log('NEURA 6.1 mobile PWA: http://localhost:' + PORT);
+  console.log('  Vortex: ' + (USE_VORTEX ? ('ON -> ' + VORTEX_BASE) : 'off'));
+  console.log('  OpenRouter: ' + (openrouter ? 'ON' : 'off'));
 });

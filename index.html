@@ -2,9 +2,14 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#05070f" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#05070f">
-<meta name="description" content="NEURA 6 — Tutor di inglese AI per italofoni. Lezioni A0–C1, drill, quiz, conversazione, SRS e feedback intelligente.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="NEURA — Tutor di inglese AI per smartphone. Lezioni, drill, quiz e conversazione.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>NEURA 6 — AI English Tutor</title>
@@ -121,6 +126,20 @@ input:focus,select:focus{outline:2px solid rgba(93,242,255,.28)}
 .listening-box{text-align:center;padding:20px 10px}
 .listening-box .phrase{font-size:20px;font-weight:700;color:var(--neon);margin:12px 0}
 @media(max-width:420px){.metrics{grid-template-columns:repeat(2,1fr)}.badge-card{width:100%}}
+
+/* Mobile-first touch */
+button,.btn,.opt,.scenario,.qa,.chip{min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tabbar button{min-height:52px}
+.controls textarea{font-size:16px} /* avoid iOS zoom */
+input,select{font-size:16px}
+.mic{width:52px;height:52px}
+@media(max-width:480px){
+  .shell{padding:10px 12px calc(96px + var(--safe-b))}
+  .chat{max-height:42vh}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .quick-actions{grid-template-columns:1fr 1fr}
+}
+
 </style>
 </head>
 <body>
@@ -134,8 +153,8 @@ input:focus,select:focus{outline:2px solid rgba(93,242,255,.28)}
 <!-- HOME -->
 <section id="home" class="screen active">
   <div class="install-banner" id="installBanner">
-    <div><strong>Installa NEURA</strong><div class="muted">App a schermo intero, anche offline.</div></div>
-    <button class="primary" id="installBtn">Installa</button>
+    <div><strong>Aggiungi alla Home</strong><div class="muted">Come una vera app sul telefono, anche offline.</div></div>
+    <button class="primary" id="installBtn">Installa sul telefono</button>
   </div>
   <div class="metrics">
     <div class="metric"><div class="val" id="streakVal">0</div><div class="lbl">STREAK</div></div>
@@ -239,11 +258,11 @@ input:focus,select:focus{outline:2px solid rgba(93,242,255,.28)}
     <select id="lang"><option value="it" selected>Italiano</option><option value="en">English</option></select>
     <label>Voce sintesi</label>
     <select id="voice"></select>
-    <label>Worker / Server AI (URL completo endpoint tutor)</label>
+    <label>Server AI (sul telefono lascia /api/tutor)</label>
     <input type="text" id="backend" placeholder="https://…workers.dev/api/tutor">
     <label>Base worker (per health e altri endpoint)</label>
     <input type="text" id="workerBase" placeholder="https://…workers.dev">
-    <label>Token API (salvato cifrato AES-GCM)</label>
+    <label>Token sul telefono (solo se non usi il server — sconsigliato)</label>
     <input type="password" id="apiToken" placeholder="Incolla il token del worker" autocomplete="off">
     <label>Passphrase di cifratura (non viene salvata)</label>
     <input type="password" id="tokenPass" placeholder="Scegli una passphrase forte" autocomplete="new-password">
@@ -295,8 +314,8 @@ input:focus,select:focus{outline:2px solid rgba(93,242,255,.28)}
 const STORE_KEY='neura6';
 const DEFAULTS={
   level:'A2',explanationLanguage:'it',
-  backend:'https://bitter-lab-755f.vortexdigitalinnovation.workers.dev/api/tutor',
-  workerBase:'https://bitter-lab-755f.vortexdigitalinnovation.workers.dev',
+  backend:'/api/tutor',
+  workerBase:'',
   apiPath:'/api/tutor',
   apikey:'',voiceURI:'',
   // token is never stored in plaintext — only encrypted blob

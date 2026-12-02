@@ -1,30 +1,44 @@
-# Deploy NEURA 6
+# Deploy NEURA 6.1 per smartphone (PWA)
 
-## Opzione A — Tutto su Render
+## Architettura sicura
 
-1. Repository su GitHub
-2. Web Service su Render
+```
+Telefono (PWA)  →  https://tuo-server/api/tutor  →  Worker Vortex
+                         ↑
+                   VORTEX_TOKEN solo qui
+                   (variabile d'ambiente)
+```
+
+Il token **non** finisce mai sul telefono.
+
+## 1. Deploy su Render (consigliato)
+
+1. Carica il repo su GitHub
+2. Render → Web Service
 3. Build: `npm install` · Start: `npm start`
-4. Env:
-   - `OPENROUTER_API_KEY`
-   - `OPENROUTER_MODEL=openai/gpt-4o-mini`
-   - `ALLOWED_ORIGIN=https://tuo-servizio.onrender.com`
-   - `PUBLIC_URL=https://tuo-servizio.onrender.com`
-5. Apri l’URL di Render (frontend + API sullo stesso host)
+4. Environment:
+   - `VORTEX_TOKEN` = token del worker
+   - `VORTEX_BASE` = `https://bitter-lab-755f.vortexdigitalinnovation.workers.dev`
+   - `VORTEX_TUTOR_PATH` = path reale (es. `/api/tutor` o `/api/chat`)
+   - `PUBLIC_URL` = URL Render
+   - `ALLOWED_ORIGIN` = stesso URL (o `*` in test)
+5. Nel worker Vortex, autorizza l’origine del server se richiesto
+   (le chiamate server-to-server spesso non inviano Origin)
 
-## Opzione B — GitHub Pages + Render
+## 2. Installa sul telefono
 
-### Frontend
-File statici nella root → Settings → Pages → branch main / root
+1. Apri l’URL Render da **Safari (iPhone)** o **Chrome (Android)**
+2. iPhone: Condividi → **Aggiungi a Home**
+3. Android: menu → **Installa app** / **Aggiungi a schermata Home**
+4. Si apre a schermo intero come un’app nativa
 
-### Backend
-Web Service Render con `server.js` + `package.json`  
-`ALLOWED_ORIGIN=https://TUO-USER.github.io`  
-`PUBLIC_URL=https://tuo-backend.onrender.com`
+## 3. Preferenze sull’app
 
-### Collegamento
-Preferenze → Indirizzo server AI:  
-`https://tuo-backend.onrender.com/api/tutor`
+- **Server AI**: lascia `/api/tutor` (stesso host)
+- Non serve inserire il token sul telefono
 
-## Verifica
-Preferenze → Diagnostica: online + `aiConfigured: true` se la chiave è impostata.
+## 4. Diagnostica
+
+Preferenze → Diagnostica:
+- `provider: "vortex"`
+- `vortex.reachable: true`

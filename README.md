@@ -1,49 +1,34 @@
-# NEURA 6.1 — AI English Tutor + Vortex Worker
+# NEURA 6.1 — PWA smartphone + Vortex sicuro
 
-Tutor di inglese AI per italofoni, collegabile al worker **Vortex Study AI**.
+Tutor di inglese AI per **telefono**, con token Vortex **solo sul server**.
 
-## Collegamento al worker
+## Perché è adatta allo smartphone
 
-URL worker predefinito:
-`https://bitter-lab-755f.vortexdigitalinnovation.workers.dev`
+- PWA installabile (Home screen iOS/Android)
+- Safe area, touch ≥ 44px, font 16px (niente zoom iOS)
+- Offline: lezioni, quiz, drill, SRS
+- Online: tutor AI via server proxy
 
-### Token sicuro (AES-GCM)
+## Sicurezza token
 
-1. Apri **Preferenze**
-2. Incolla il **token API** del worker
-3. Scegli una **passphrase** (≥ 6 caratteri)
-4. Premi **Cifra e salva token**
+| Dove | Token |
+|------|--------|
+| Telefono | Mai |
+| `server.js` env `VORTEX_TOKEN` | Sì |
+| Worker Vortex | Verifica Bearer |
 
-Il token non viene mai salvato in chiaro: solo un blob cifrato (PBKDF2 120k + AES-GCM) in `localStorage`.  
-A ogni sessione, in Preferenze → **Sblocca token** con la passphrase (resta solo in memoria RAM).
+Il browser chiama solo `/api/tutor` sullo stesso dominio. Il server inoltra al worker con il Bearer token.
 
-### CORS / origine
-
-Il worker risponde `Origine non autorizzata` se il dominio del frontend non è in allowlist.  
-Aggiungi l’origine da cui servi NEURA (es. `https://tuo-dominio.com` o `http://localhost:3001`) nella configurazione CORS del worker.
-
-### Endpoint
-
-- Health pubblico: `GET /health` → `{"ok":true,"service":"Vortex Study AI","version":"18.10"}`
-- Tutor (configurabile): di default `POST /api/tutor` con header `Authorization: Bearer <token>`
-
-Se il path reale del tuo worker è diverso (es. `/api/chat`), modifica il campo **Worker / Server AI** in Preferenze.
-
-## Avvio locale
+## Setup rapido
 
 ```bash
-npm install && npm start
+cp .env.example .env
+# modifica VORTEX_TOKEN=...
+npm install
+npm start
 ```
 
-Apri `http://localhost:3001` → Preferenze → configura token → Diagnostica.
+Apri da telefono (stessa Wi‑Fi): `http://IP-del-PC:3001`  
+Oppure deploy su Render e “Aggiungi a Home”.
 
-## Sicurezza
-
-| Elemento | Dove sta |
-|----------|----------|
-| Token in chiaro | Solo in memoria dopo “Sblocca” |
-| Token a riposo | Cifrato AES-GCM in localStorage |
-| Passphrase | Mai salvata |
-| OpenRouter key | Opzionale, in chiaro in localStorage (fallback) |
-
-Per massima sicurezza in produzione: usa `server.js` come proxy e tieni il token solo in variabile d’ambiente sul server.
+Vedi [DEPLOY.md](./DEPLOY.md).

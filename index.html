@@ -239,12 +239,24 @@ input:focus,select:focus{outline:2px solid rgba(93,242,255,.28)}
     <select id="lang"><option value="it" selected>Italiano</option><option value="en">English</option></select>
     <label>Voce sintesi</label>
     <select id="voice"></select>
-    <label>Server AI (consigliato)</label>
-    <input type="text" id="backend" placeholder="https://tuo-backend.onrender.com/api/tutor">
-    <label>Chiave OpenRouter (alternativa)</label>
-    <input type="password" id="apikey" placeholder="sk-or-…">
+    <label>Worker / Server AI (URL completo endpoint tutor)</label>
+    <input type="text" id="backend" placeholder="https://…workers.dev/api/tutor">
+    <label>Base worker (per health e altri endpoint)</label>
+    <input type="text" id="workerBase" placeholder="https://…workers.dev">
+    <label>Token API (salvato cifrato AES-GCM)</label>
+    <input type="password" id="apiToken" placeholder="Incolla il token del worker" autocomplete="off">
+    <label>Passphrase di cifratura (non viene salvata)</label>
+    <input type="password" id="tokenPass" placeholder="Scegli una passphrase forte" autocomplete="new-password">
+    <p class="muted" id="tokenStatus" style="margin-bottom:10px">Token: non configurato</p>
+    <div class="row" style="margin-bottom:12px">
+      <button class="primary" id="saveToken" type="button">Cifra e salva token</button>
+      <button class="ghost" id="unlockTokenBtn" type="button">Sblocca token</button>
+      <button class="danger" id="clearToken" type="button">Elimina token</button>
+    </div>
+    <label>Chiave OpenRouter (fallback, in chiaro in locale)</label>
+    <input type="password" id="apikey" placeholder="sk-or-… (solo se non usi il worker)">
     <div class="row">
-      <button class="primary" id="save">Salva</button>
+      <button class="primary" id="save">Salva preferenze</button>
       <button class="ghost" id="diagBtn">Diagnostica</button>
     </div>
   </div>
@@ -282,18 +294,61 @@ input:focus,select:focus{outline:2px solid rgba(93,242,255,.28)}
 <script>
 const STORE_KEY='neura6';
 const DEFAULTS={
-  level:'A2',explanationLanguage:'it',backend:'',apikey:'',voiceURI:'',
+  level:'A2',explanationLanguage:'it',
+  backend:'https://bitter-lab-755f.vortexdigitalinnovation.workers.dev/api/tutor',
+  workerBase:'https://bitter-lab-755f.vortexdigitalinnovation.workers.dev',
+  apiPath:'/api/tutor',
+  apikey:'',voiceURI:'',
+  // token is never stored in plaintext — only encrypted blob
+  tokenEnc:null, // {salt,iv,ciphertext} base64
+  tokenHint:'',
   xp:0,streak:0,lastActive:null,minutesToday:0,minutesDate:null,
   words:[],errors:{},stats:{sessions:0,drills:0,quizzes:0,lessons:0,listens:0},
   weekly:{},badges:{},activePath:null,lessonProgress:{},
   mission:{lessons:0,drills:0,minutes:0,date:null},history:[],onboarded:false,goal:''
 };
+let sessionToken=null; // plaintext token only in memory after unlock
+let sessionPassphrase=null;
 let S=loadState();
 let scenario='free talk',listening=false,recognition=null,lastReply='',lessonFocus='';
 let currentFilter='all',reviewQueue=[],reviewIndex=0,deferredInstall=null;
 
 function loadState(){try{const r=localStorage.getItem(STORE_KEY);if(!r)return structuredClone(DEFAULTS);return{...structuredClone(DEFAULTS),...JSON.parse(r)}}catch{return structuredClone(DEFAULTS)}}
 function saveState(){try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){console.warn(e)}}
+
+/* ===== Secure token (AES-GCM + PBKDF2) ===== */
+function b64encode(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
+function b64decode(str){const bin=atob(str);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+async function deriveKey(passphrase, salt){
+  const enc=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',enc.encode(passphrase),{name:'PBKDF2'},false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encryptToken(token, passphrase){
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await deriveKey(passphrase, salt);
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(token));
+  return {salt:b64encode(salt),iv:b64encode(iv),ciphertext:b64encode(ct)};
+}
+async function decryptToken(blob, passphrase){
+  const key=await deriveKey(passphrase, b64decode(blob.salt));
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b64decode(blob.iv))},key,b64decode(blob.ciphertext));
+  return new TextDecoder().decode(pt);
+}
+async function unlockToken(passphrase){
+  if(!S.tokenEnc) throw new Error('Nessun token salvato');
+  sessionToken=await decryptToken(S.tokenEnc, passphrase);
+  sessionPassphrase=passphrase;
+  return true;
+}
+function lockToken(){sessionToken=null;sessionPassphrase=null}
+function getAuthHeader(){
+  if(sessionToken) return {Authorization:'Bearer '+sessionToken};
+  if(S.apikey) return {Authorization:'Bearer '+S.apikey};
+  return {};
+}
+
 function toast(msg,ms=2200){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),ms)}
 function today(){return new Date().toISOString().slice(0,10)}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -502,8 +557,9 @@ async function reply(){
   setStatus('Il tutor sta pensando…');document.getElementById('send').disabled=true;
   try{
     let result;
-    if(S.backend)result=await askServer(msg);
-    else if(S.apikey)result=await askDirect(msg);
+    if(S.backend && (sessionToken || S.apikey || !S.tokenEnc)) result=await askServer(msg);
+    else if(S.apikey) result=await askDirect(msg);
+    else if(S.tokenEnc && !sessionToken) throw new Error('Sblocca il token in Preferenze');
     else result=offlineReply(msg);
     addBot(result.reply||'…',{corrected:result.corrected,explanation:result.explanation,tip:result.tip,scores:result.scores});
     if(result.corrected&&result.corrected.toLowerCase()!==msg.toLowerCase())trackError(msg);
@@ -513,10 +569,42 @@ async function reply(){
   finally{document.getElementById('send').disabled=false;setStatus('')}
 }
 async function askServer(message){
-  const url=S.backend.replace(/\/$/,'');
-  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,scenario,level:S.level,explanationLanguage:S.explanationLanguage,history:S.history.slice(-12),focus:getFocus()})});
-  if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error(err.error||res.statusText)}
-  return res.json();
+  const url=(S.backend||'').replace(/\/$/,'');
+  if(!url) throw new Error('Backend non configurato');
+  if(S.tokenEnc && !sessionToken){
+    throw new Error('Token cifrato presente: sbloccalo in Preferenze con la passphrase');
+  }
+  const headers=Object.assign({'Content-Type':'application/json'}, getAuthHeader());
+  const payload={
+    message, scenario, level:S.level,
+    explanationLanguage:S.explanationLanguage,
+    history:S.history.slice(-12),
+    focus:getFocus(),
+    // alias comuni per worker Vortex / OpenAI-compat
+    messages:[...S.history.slice(-12).map(h=>({role:h.role,content:h.content})),{role:'user',content:message}],
+    input:message
+  };
+  const res=await fetch(url,{method:'POST',headers,body:JSON.stringify(payload)});
+  const raw=await res.json().catch(()=>({}));
+  if(!res.ok){
+    const msg=(raw.error&&raw.error.message)||raw.error||raw.message||res.statusText;
+    throw new Error(msg);
+  }
+  // Normalizza formati risposta (NEURA / Vortex / OpenAI-like)
+  if(raw.reply || raw.corrected || raw.scores) return raw;
+  if(raw.data && (raw.data.reply || raw.data.message)){
+    const d=raw.data;
+    return {reply:d.reply||d.message||d.content||'', corrected:d.corrected||message, explanation:d.explanation||'', tip:d.tip||'', scores:d.scores||{}};
+  }
+  if(raw.choices && raw.choices[0]){
+    const content=raw.choices[0].message?.content || raw.choices[0].text || '';
+    try{const parsed=JSON.parse(content); if(parsed.reply) return parsed;}catch{}
+    return {reply:content, corrected:message, explanation:'', tip:'', scores:{}};
+  }
+  if(raw.message || raw.content || raw.response){
+    return {reply:raw.message||raw.content||raw.response, corrected:message, explanation:raw.explanation||'', tip:raw.tip||'', scores:raw.scores||{}};
+  }
+  return raw;
 }
 async function askDirect(message){
   const system=`You are NEURA, a warm English tutor for Italian speakers. Level: ${S.level}. Scenario: ${scenario}.
@@ -770,7 +858,15 @@ function populateSettings(){
   document.getElementById('prefLevel').value=S.level;
   document.getElementById('lang').value=S.explanationLanguage;
   document.getElementById('backend').value=S.backend||'';
+  const wb=document.getElementById('workerBase');
+  if(wb) wb.value=S.workerBase||'';
   document.getElementById('apikey').value=S.apikey||'';
+  const st=document.getElementById('tokenStatus');
+  if(st){
+    if(sessionToken) st.textContent='Token: sbloccato in memoria ✓';
+    else if(S.tokenEnc) st.textContent='Token: presente (cifrato). Sblocca con la passphrase.';
+    else st.textContent='Token: non configurato';
+  }
   const voiceSel=document.getElementById('voice');
   const voices=speechSynthesis.getVoices().filter(v=>/en/i.test(v.lang));
   voiceSel.innerHTML=`<option value="">Predefinita</option><option value="off">Disattiva</option>`+voices.map(v=>`<option value="${v.voiceURI}" ${v.voiceURI===S.voiceURI?'selected':''}>${v.name} (${v.lang})</option>`).join('');
@@ -779,11 +875,44 @@ document.getElementById('save').onclick=()=>{
   S.level=document.getElementById('prefLevel').value;
   S.explanationLanguage=document.getElementById('lang').value;
   S.backend=document.getElementById('backend').value.trim();
+  const wb=document.getElementById('workerBase');
+  if(wb) S.workerBase=wb.value.trim().replace(/\/$/,'');
+  if(S.backend && S.workerBase && S.backend.startsWith(S.workerBase)){
+    S.apiPath=S.backend.slice(S.workerBase.length) || '/api/tutor';
+  }
   S.apikey=document.getElementById('apikey').value.trim();
   S.voiceURI=document.getElementById('voice').value;
   document.getElementById('levelSelect').value=S.level;
   document.getElementById('levelChip').textContent=S.level;
-  saveState();toast('Salvato');
+  saveState();toast('Preferenze salvate');
+};
+document.getElementById('saveToken').onclick=async()=>{
+  const token=(document.getElementById('apiToken').value||'').trim();
+  const pass=(document.getElementById('tokenPass').value||'').trim();
+  if(!token){toast('Inserisci il token');return}
+  if(!pass || pass.length<6){toast('Passphrase almeno 6 caratteri');return}
+  try{
+    S.tokenEnc=await encryptToken(token, pass);
+    S.tokenHint=token.slice(0,4)+'…'+token.slice(-4);
+    sessionToken=token;sessionPassphrase=pass;
+    document.getElementById('apiToken').value='';
+    document.getElementById('tokenPass').value='';
+    saveState();populateSettings();toast('Token cifrato e salvato');
+  }catch(e){console.error(e);toast('Errore cifratura')}
+};
+document.getElementById('unlockTokenBtn').onclick=async()=>{
+  const pass=(document.getElementById('tokenPass').value||'').trim();
+  if(!pass){toast('Inserisci la passphrase');return}
+  try{
+    await unlockToken(pass);
+    document.getElementById('tokenPass').value='';
+    populateSettings();toast('Token sbloccato');
+  }catch(e){toast('Passphrase errata o token corrotto')}
+};
+document.getElementById('clearToken').onclick=()=>{
+  if(!confirm('Eliminare il token cifrato?'))return;
+  S.tokenEnc=null;S.tokenHint='';lockToken();
+  saveState();populateSettings();toast('Token eliminato');
 };
 document.getElementById('levelSelect').onchange=e=>{S.level=e.target.value;document.getElementById('levelChip').textContent=S.level;saveState()};
 document.getElementById('diagBtn').onclick=async()=>{
@@ -792,10 +921,26 @@ document.getElementById('diagBtn').onclick=async()=>{
     'SpeechRecognition: '+!!(window.SpeechRecognition||window.webkitSpeechRecognition),
     'speechSynthesis: '+!!window.speechSynthesis,'serviceWorker: '+('serviceWorker' in navigator),
     'Words: '+S.words.length+' · XP: '+S.xp+' · Streak: '+S.streak];
+  lines.push('Token cifrato: '+(S.tokenEnc?'sì ('+(S.tokenHint||'')+')':'no'));
+  lines.push('Token in memoria: '+(sessionToken?'sbloccato':'no'));
+  const base=(S.workerBase||'').replace(/\/$/,'') || (S.backend||'').replace(/\/api\/.*$/,'');
   if(S.backend){
     lines.push('Backend: '+S.backend);
-    try{const healthUrl=S.backend.replace(/\/api\/tutor\/?$/,'')+'/api/health';const r=await fetch(healthUrl,{signal:AbortSignal.timeout(5000)});const j=await r.json();lines.push('Health: '+JSON.stringify(j))}
-    catch(e){lines.push('Health error: '+e.message)}
+    lines.push('Worker base: '+(base||'—'));
+    try{
+      const healthUrl=(base||S.backend)+'/health';
+      const r=await fetch(healthUrl,{signal:AbortSignal.timeout(5000)});
+      const j=await r.json();
+      lines.push('Health: '+JSON.stringify(j));
+    }catch(e){lines.push('Health error: '+e.message)}
+    if(sessionToken || S.apikey){
+      try{
+        const headers=Object.assign({'Content-Type':'application/json'}, getAuthHeader());
+        const r=await fetch(S.backend,{method:'POST',headers,body:JSON.stringify({message:'ping',level:S.level,scenario:'free talk'}),signal:AbortSignal.timeout(8000)});
+        const t=await r.text();
+        lines.push('Tutor probe: HTTP '+r.status+' '+t.slice(0,180));
+      }catch(e){lines.push('Tutor probe error: '+e.message)}
+    }else lines.push('Tutor probe: salta (token non sbloccato)');
   }else lines.push('Backend: non configurato');
   out.textContent=lines.join('\\n');
 };

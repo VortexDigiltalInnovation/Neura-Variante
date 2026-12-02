@@ -1,11 +1,10 @@
 {
   "name": "neura-english-tutor",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "private": true,
-  "description": "NEURA — AI English Tutor for Italian speakers",
+  "description": "NEURA 6 — AI English Tutor for Italian speakers",
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test"
+    "start": "node server.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

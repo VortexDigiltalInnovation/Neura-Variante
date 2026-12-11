@@ -1,17 +1,14 @@
 {
-  "name": "NEURA — La tua guida all'inglese",
+  "name": "NEURA — AI English Tutor",
   "short_name": "NEURA",
-  "description": "Guida personalizzata: valuta il livello e ti accompagna lezione dopo lezione.",
+  "description": "Tutor di inglese AI per italofoni. Lezioni A0–C1, drill, quiz, conversazione, SRS e feedback intelligente.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#05070f",
   "theme_color": "#05070f",
   "lang": "it",
-  "categories": [
-    "education",
-    "productivity"
-  ],
+  "categories": ["education", "productivity"],
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -26,5 +23,5 @@
       "purpose": "any maskable"
     }
   ],
-  "version": "7.0.0"
+  "version": "6.0.0"
 }

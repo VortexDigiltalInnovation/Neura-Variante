@@ -1,4 +1,4 @@
-const CACHE = 'neura-v6.0';
+const CACHE = 'neura-v6.1';
 const PRECACHE = [
   './',
   './index.html',

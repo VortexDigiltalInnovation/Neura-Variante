@@ -1,14 +1,22 @@
 services:
   - type: web
     name: neura-server
-    env: node
+    runtime: node
     plan: free
     buildCommand: npm install
     startCommand: npm start
     envVars:
+      - key: VORTEX_TOKEN
+        sync: false
+      - key: VORTEX_BASE
+        sync: false
+      - key: VORTEX_TUTOR_PATH
+        value: /api/tutor
+      - key: VORTEX_PRONUNCIATION_PATH
+        value: /api/pronunciation
       - key: OPENROUTER_API_KEY
         sync: false
-      - key: ALLOWED_ORIGIN
-        sync: false
       - key: PUBLIC_URL
+        sync: false
+      - key: ALLOWED_ORIGIN
         sync: false

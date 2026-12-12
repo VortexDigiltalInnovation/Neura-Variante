@@ -21,7 +21,7 @@ Il token **non** finisce mai sul telefono.
    - `VORTEX_BASE` = `https://bitter-lab-755f.vortexdigitalinnovation.workers.dev`
    - `VORTEX_TUTOR_PATH` = path reale (es. `/api/tutor` o `/api/chat`)
    - `PUBLIC_URL` = URL Render
-   - `ALLOWED_ORIGIN` = stesso URL (o `*` in test)
+   - `ALLOWED_ORIGIN` = lascialo vuoto (stesso dominio, nessun CORS necessario)
 5. Nel worker Vortex, autorizza l’origine del server se richiesto
    (le chiamate server-to-server spesso non inviano Origin)
 
@@ -34,8 +34,8 @@ Il token **non** finisce mai sul telefono.
 
 ## 3. Preferenze sull’app
 
-- **Server AI**: lascia `/api/tutor` (stesso host)
-- Non serve inserire il token sul telefono
+- Nessuna impostazione di rete: l'app usa sempre `/api/tutor` sullo stesso host
+- Nessun token sul telefono (il campo è stato rimosso)
 
 ## 4. Diagnostica
 

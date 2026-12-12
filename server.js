@@ -13,13 +13,16 @@ app.use(helmet({
   contentSecurityPolicy: false,
   crossOriginEmbedderPolicy: false
 }));
+// CORS: l'app e l'API stanno sullo stesso dominio, quindi senza ALLOWED_ORIGIN non servono origini esterne.
 app.use(cors({
   origin: process.env.ALLOWED_ORIGIN
     ? process.env.ALLOWED_ORIGIN.split(',').map(s => s.trim())
-    : true
+    : false
 }));
 app.use(express.json({ limit: '48kb' }));
-app.use(express.static(path.join(__dirname), {
+// Solo la cartella public/ è esposta (mai server.js, package.json, node_modules...)
+app.use(express.static(path.join(__dirname, 'public'), {
+  dotfiles: 'ignore',
   maxAge: '1h',
   setHeaders(res, filePath) {
     if (filePath.endsWith('sw.js')) res.setHeader('Cache-Control', 'no-cache');

@@ -32,3 +32,8 @@ Apri da telefono (stessa Wi‑Fi): `http://IP-del-PC:3001`
 Oppure deploy su Render e “Aggiungi a Home”.
 
 Vedi [DEPLOY.md](./DEPLOY.md).
+
+
+## Struttura
+
+`public/` contiene solo i file serviti al browser (index.html, sw.js, manifest, icone). `server.js`, `package.json` e `.env` restano fuori dalla cartella pubblica.
